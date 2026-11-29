@@ -9,6 +9,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "tex")
 FPS = 24
+SUN_FROM = (-7, 9, 11)   # sun position direction (camera usually at +y looking -y)
 NIGHT = False
 
 # ---------------------------------------------------------------- scene setup
@@ -202,7 +203,7 @@ def world(kind="day"):
     nt.links.new(bg.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
     fill.inputs["Color"].default_value = (*hexc({"day": "#fff3e3", "night": "#3b4a8a", "indoor": "#fff3e6"}[kind]), 1)
-    fill.inputs["Strength"].default_value = {"day": 0.7, "night": 0.35, "indoor": 0.8}[kind]
+    fill.inputs["Strength"].default_value = {"day": 0.38, "night": 0.35, "indoor": 0.8}[kind]
     if kind == "day":
         # wispy clouds
         nz = nt.nodes.new("ShaderNodeTexNoise")
@@ -229,16 +230,16 @@ def world(kind="day"):
         mix.inputs["Color2"].default_value = (1, 1, 1, 1)
         nt.links.new(mix.outputs["Color"], bg.inputs["Color"])
         ramp.color_ramp.elements[0].position = 0.5
-        ramp.color_ramp.elements[0].color = (*hexc("#8ccfff"), 1)
+        ramp.color_ramp.elements[0].color = (*hexc("#74c3ff"), 1)
         ramp.color_ramp.elements[1].position = 0.62
-        ramp.color_ramp.elements[1].color = (*hexc("#1f74f0"), 1)
+        ramp.color_ramp.elements[1].color = (*hexc("#1662e0"), 1)
         bg.inputs["Strength"].default_value = 1.0
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy = 4.2
+        sun.energy = 5.0
         sun.color = hexc("#fff4e0")
         sun.angle = math.radians(4)
         so = link(bpy.data.objects.new("sun", sun))
-        so.rotation_euler = (math.radians(50), math.radians(10), math.radians(35))
+        so.rotation_euler = (Vector((0, 0, 0)) - Vector(SUN_FROM)).to_track_quat("-Z", "Y").to_euler()
     elif kind == "night":
         ramp.color_ramp.elements[0].position = 0.5
         ramp.color_ramp.elements[0].color = (*hexc("#1b2a5e"), 1)
@@ -367,7 +368,7 @@ class Char:
             box(name + f"_hand{i}", (0.4, 0.4, 0.42), (0, 0, -0.62), sk, 0.08, am)
             self.arms.append(am)
         self.neck = empty(name + "_neck", (0, 0, 0.92), self.hip)
-        self.neckcol = box(name + "_neckcol", (0.34, 0.32, 1.0), (0, 0, 0.5), sk, 0.06, self.hip)
+        self.neckcol = box(name + "_neckcol", (0.34, 0.32, 1.0), (0, 0, 0.5), sk, 0, self.hip)
         self.neckcol.location = (0, 0, 0.88)
         self.neckcol.scale = (1, 1, 0.001)
         self.head = box(name + "_head", (0.66, 0.6, 0.62), (0, 0, 0.33), sk, 0.12, self.neck)

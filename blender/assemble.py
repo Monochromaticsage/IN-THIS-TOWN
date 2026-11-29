@@ -42,7 +42,7 @@ for i, w in enumerate(W):
 open(ass, "w").write(hdr + "\n".join(lines) + "\n")
 
 cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", "24", "-i", os.path.join(frames, "%04d.png"), "-i", voice,
-       "-vf", f"scale=1080:1920:flags=lanczos,ass={ass}:fontsdir=/usr/share/fonts/opentype/inter",
+       "-filter_complex", f"[0:v]split[a][b];[b]gblur=sigma=14[g];[a][g]blend=all_mode=screen:all_opacity=0.12,eq=saturation=1.22:contrast=1.08:gamma=0.97,scale=1080:1920:flags=lanczos,ass={ass}:fontsdir=/usr/share/fonts/opentype/inter[v]", "-map", "[v]", "-map", "1:a",
        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
        "-c:a", "aac", "-b:a", "192k", "-shortest", out]
 subprocess.run(cmd, check=True)
