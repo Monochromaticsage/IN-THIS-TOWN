@@ -1054,4 +1054,6 @@ def render(path, f0, f1):
     s = bpy.context.scene
     s.frame_start, s.frame_end = f0, f1
     s.render.filepath = path
+    s.render.use_overwrite = False
+    s.render.use_placeholder = False
     bpy.ops.render.render(animation=True)

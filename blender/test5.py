@@ -6,7 +6,7 @@ F=lambda t: int(round(t*K.FPS))+1
 cut=F(T['shots'][1]['cut']); end=F(T['duration'])
 nos=[w for w in T['words'] if w['w'].lower().startswith('no') and w['start']>T['shots'][1]['cut']]
 fno=F(nos[0]['start']); fguy=F([w for w in T['words'] if w['w'].startswith('guy')][0]['start'])
-s=K.reset(samples=8)
+s=K.reset(samples=6)
 K.world('day'); K.ground(); K.neighborhood(seed=1, span=(-28,28))
 Z=0.18
 # ---- shot 1: Ruby on the sidewalk, long-neck guy walks behind
