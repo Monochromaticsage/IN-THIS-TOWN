@@ -343,6 +343,9 @@ class Char:
             box(name + f"_hand{i}", (0.4, 0.4, 0.42), (0, 0, -0.62), sk, 0.08, am)
             self.arms.append(am)
         self.neck = empty(name + "_neck", (0, 0, 0.92), self.hip)
+        self.neckcol = box(name + "_neckcol", (0.34, 0.32, 1.0), (0, 0, 0.5), sk, 0.06, self.hip)
+        self.neckcol.location = (0, 0, 0.88)
+        self.neckcol.scale = (1, 1, 0.001)
         self.head = box(name + "_head", (0.66, 0.6, 0.62), (0, 0, 0.33), sk, 0.12, self.neck)
         self._faces = {}
         self.face_default = face
@@ -446,6 +449,16 @@ class Char:
         if "rot" in pose:
             self.root.rotation_euler = (0, 0, math.radians(pose["rot"]))
             self.root.keyframe_insert("rotation_euler", frame=f)
+
+    def neck_len(self, f, length):
+        self.neck.location = (0, 0, 0.92 + length)
+        self.neck.keyframe_insert("location", frame=f)
+        self.neckcol.scale = (1, 1, max(length + 0.06, 0.001))
+        self.neckcol.keyframe_insert("scale", frame=f)
+
+    def shake_no(self, f0, times=3, step=4):
+        for i in range(times * 2 + 1):
+            self.key(f0 + i * step, head=(18 if i % 2 else -18) if i < times * 2 else 0)
 
     def idle(self, f0, f1, amp=4, period=36, phase=0):
         f = f0
