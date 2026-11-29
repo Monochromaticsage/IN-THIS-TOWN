@@ -204,13 +204,37 @@ def world(kind="day"):
     fill.inputs["Color"].default_value = (*hexc({"day": "#fff3e3", "night": "#3b4a8a", "indoor": "#fff3e6"}[kind]), 1)
     fill.inputs["Strength"].default_value = {"day": 0.7, "night": 0.35, "indoor": 0.8}[kind]
     if kind == "day":
+        # wispy clouds
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 2.2
+        nz.inputs["Detail"].default_value = 6
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.0, 1.0, 4.0)
+        nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+        cr = nt.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].position = 0.56
+        cr.color_ramp.elements[1].position = 0.72
+        nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"])
+        hz = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(sep.outputs["Z"], hz.inputs["Value"])
+        hz.inputs["From Min"].default_value = 0.5
+        hz.inputs["From Max"].default_value = 0.62
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+        nt.links.new(cr.outputs["Color"], mul.inputs[0])
+        nt.links.new(hz.outputs["Result"], mul.inputs[1])
+        mix = nt.nodes.new("ShaderNodeMixRGB")
+        nt.links.new(mul.outputs[0], mix.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], mix.inputs["Color1"])
+        mix.inputs["Color2"].default_value = (1, 1, 1, 1)
+        nt.links.new(mix.outputs["Color"], bg.inputs["Color"])
         ramp.color_ramp.elements[0].position = 0.5
-        ramp.color_ramp.elements[0].color = (*hexc("#9fd8ff"), 1)
+        ramp.color_ramp.elements[0].color = (*hexc("#8ccfff"), 1)
         ramp.color_ramp.elements[1].position = 0.62
-        ramp.color_ramp.elements[1].color = (*hexc("#2f86ff"), 1)
+        ramp.color_ramp.elements[1].color = (*hexc("#1f74f0"), 1)
         bg.inputs["Strength"].default_value = 1.0
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy = 3.2
+        sun.energy = 4.2
         sun.color = hexc("#fff4e0")
         sun.angle = math.radians(4)
         so = link(bpy.data.objects.new("sun", sun))
@@ -315,7 +339,7 @@ SKIN = "#f2c49b"
 class Char:
     def __init__(self, name, loc=(0, 0, 0), rot=0, scale=1.0, shirt="#ff8a2a", pants="#3d7bd9",
                  skin=SKIN, shoes="#ffffff", hair="boy", hair_color="#6b3a1e", glasses=False,
-                 face="smile", tie=None, extra=()):
+                 face="smile", tie=None, extra=(), hoodie=True):
         self.name = name
         self.glasses = glasses
         self.root = empty(name, loc)
@@ -353,6 +377,15 @@ class Char:
         if tie:
             box(name + "_tie", (0.14, 0.04, 0.6), (0, -0.24, 0.5), mat(hexc(tie)), 0.02, self.hip)
             box(name + "_collar", (0.34, 0.05, 0.16), (0, -0.235, 0.84), mat(hexc("#ffffff")), 0.02, self.hip)
+        if hoodie:
+            dk = mat(tuple(c * 0.78 for c in hexc(shirt)), 0.7)
+            box(name + "_pocket", (0.62, 0.05, 0.3), (0, -0.235, 0.2), dk, 0.04, self.hip)
+            box(name + "_hood", (0.8, 0.22, 0.28), (0, 0.2, 0.92), sh, 0.1, self.hip)
+            box(name + "_cuffL", (0.7, 0.3, 0.12), (0, -0.12, 0.86), sh, 0.06, self.hip)
+            wst = mat(hexc("#ffffff"), 0.5)
+            for x in (-0.1, 0.1):
+                box(name + "_str", (0.04, 0.03, 0.32), (x, -0.245, 0.68), wst, 0.01, self.hip)
+            box(name + "_hem", (0.92, 0.48, 0.1), (0, 0, 0.02), dk, 0.04, self.hip)
         self._hair(hair, mat(hexc(hair_color), 0.7))
         for e in extra:
             e(self)
@@ -366,6 +399,18 @@ class Char:
                 b = box(n + f"_spk{i}", (0.24, 0.24, 0.24), (x, -0.08 + i * 0.03, 0.8), hm, 0.08, h)
                 b.rotation_euler = (0.3, 0.2 * (i - 1), 0)
             box(n + "_fr", (0.7, 0.12, 0.14), (0, -0.28, 0.6), hm, 0.05, h)
+        elif style == "curly":
+            import random
+            rnd = random.Random(hash(n) % 1000)
+            box(n + "_hc", (0.7, 0.64, 0.2), (0, 0.02, 0.66), hm, 0.08, h)
+            box(n + "_hb", (0.7, 0.2, 0.45), (0, 0.25, 0.45), hm, 0.06, h)
+            for i in range(26):
+                x = rnd.uniform(-0.34, 0.34); y = rnd.uniform(-0.3, 0.32); z = 0.68 + rnd.uniform(0, 0.16)
+                if y > 0.2: z -= rnd.uniform(0, 0.25)
+                r_ = rnd.uniform(0.1, 0.15)
+                prim("ico", n + "_curl", (x, y, z), (r_, r_, r_ * 0.9), hm, h, subdivisions=2)
+            for i in range(7):
+                prim("ico", n + "_fcurl", (-0.3 + i * 0.1, -0.3, 0.62 + rnd.uniform(-0.02, 0.04)), (0.09, 0.07, 0.09), hm, h, subdivisions=2)
         elif style == "girl":
             box(n + "_h1", (0.74, 0.68, 0.22), (0, 0.02, 0.68), hm, 0.09, h)
             box(n + "_hb", (0.76, 0.22, 0.95), (0, 0.24, 0.3), hm, 0.08, h)
@@ -656,7 +701,9 @@ def meter(target, values, height=3.05, scale=1.3, cam=None):
         g = empty(f"meter_{v}", (0, 0, 0), anchor)
         col = mat(hexc(meter_color(v)), 0.35, emit=0.35)
         b = box("bubble", (1.2, 0.48, 0.12), (0, 0, 0), col, 0.2, g, seg=5)
+        ol = box("bubble_ol", (1.3, 0.58, 0.08), (0, 0, -0.03), white, 0.25, g, seg=5)
         tip = prim("cone", "tip", (0, -0.3, 0), (0.12, 0.12, 0.05), col, g, rot=(math.radians(90), 0, 0), vertices=3)
+        tipo = prim("cone", "tipo", (0, -0.33, -0.03), (0.16, 0.16, 0.04), white, g, rot=(math.radians(90), 0, 0), vertices=3)
         hh = _heart(g, -0.34, white)
         hh.rotation_euler = (math.radians(-90), 0, 0)
         hh.location = (-0.34, 0, 0.07)
@@ -678,23 +725,26 @@ def meter(target, values, height=3.05, scale=1.3, cam=None):
 
 # ---------------------------------------------------------------- town kit
 
-PASTEL = ["#7fe0c4", "#ff9bb3", "#ffd36b", "#9ec9ff", "#c7a6ff", "#ffb07a", "#a8e66b"]
+PASTEL = ["#5fe3c0", "#3d8bff", "#ffd23f", "#ff7eb0", "#b38cff", "#ffa34d", "#7ee06b"]
 ROOFS = ["#3b5bdb", "#e8590c", "#2b8a3e", "#c2255c", "#5f3dc4", "#1971c2"]
 
 
-def ground(size=300, color="#7ed957"):
+def ground(size=300, color="#5ed13f"):
     p = prim("plane", "ground", (0, 0, 0), (1, 1, 1), mat(hexc(color), 0.9), size=size)
     return p
 
 
 def road(length=200, width=7, y=0, along="x"):
     dark = mat(hexc("#4a4f5c"), 0.85)
-    side = mat(hexc("#e9eef2"), 0.8)
+    side = mat(hexc("#f4f6f8"), 0.6)
     wh = mat(hexc("#ffffff"), 0.6)
     if along == "x":
         box("road", (length, width, 0.04), (0, y, 0.02), dark, 0)
         for s in (-1, 1):
             box("walk", (length, 2.6, 0.18), (0, y + s * (width / 2 + 1.3), 0.09), side, 0.04)
+            gap = mat(hexc("#c9d1d9"), 0.6)
+            for i in range(-int(length / 2), int(length / 2), 2):
+                box("tileln", (0.04, 2.6, 0.01), (i, y + s * (width / 2 + 1.3), 0.185), gap, 0)
         for i in range(-int(length / 2), int(length / 2), 4):
             box("dash", (2, 0.18, 0.01), (i, y, 0.045), wh, 0)
 
@@ -760,13 +810,27 @@ def tree(x, y, s=1.0, color="#3fbf3f", seed=0):
     r = empty("tree", (x, y, 0))
     r.scale = (s, s, s)
     box("trunk", (0.35, 0.35, 1.8), (0, 0, 0.9), mat(hexc("#8b5a2b"), 0.8), 0.05, r)
-    gm = mat(hexc(color), 0.75)
-    prim("ico", "crown", (0, 0, 2.6), (1.25, 1.25, 1.15), gm, r, subdivisions=3)
-    for i in range(3):
-        a = rnd.uniform(0, 6.28)
-        prim("ico", "crown2", (math.cos(a) * 0.7, math.sin(a) * 0.7, 2.2 + rnd.uniform(0, 0.8)),
-             (0.8, 0.8, 0.75), gm, r, subdivisions=2)
+    gm = mat(hexc(color), 0.8)
+    blobs = [(0, 0, 2.7, 1.2)] + [(math.cos(a) * 0.8, math.sin(a) * 0.8, 2.3 + rnd.uniform(0, 0.9), rnd.uniform(0.7, 0.9))
+                                  for a in [rnd.uniform(0, 6.28) for _ in range(5)]] + [(0, 0, 3.5, 0.75)]
+    for (bx, by, bz, br) in blobs:
+        o = prim("ico", "crown", (bx, by, bz), (br, br, br * 0.92), gm, r, subdivisions=4)
+        d = o.modifiers.new("fluff", "DISPLACE")
+        d.texture = _fluff_tex()
+        d.strength = 0.12
+        d.mid_level = 0.5
     return r
+
+
+_FT = []
+
+
+def _fluff_tex():
+    if not _FT:
+        t = bpy.data.textures.new("fluff", "CLOUDS")
+        t.noise_scale = 0.18
+        _FT.append(t)
+    return _FT[0]
 
 
 def bush(x, y, s=1.0):
