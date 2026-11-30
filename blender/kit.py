@@ -11,6 +11,7 @@ TEX = os.path.join(HERE, "tex")
 FPS = 24
 SUN_FROM = (-7, 9, 11)   # sun position direction (camera usually at +y looking -y)
 NIGHT = False
+WIN = None   # override window glow colour, e.g. "#5cc8ff" for TV light
 
 # ---------------------------------------------------------------- scene setup
 
@@ -857,7 +858,7 @@ def house(x, y, rot=0, color=None, roof=None, w=4.2, d=4.0, h=3.2, seed=0, floor
     prim("sphere", "knob", (0.32, -d / 2 - 0.13, 0.95), (0.05, 0.05, 0.05), mat(hexc("#ffd43b"), 0.3, metal=0.6), r, segments=12, ring_count=8)
     box("step", (1.6, 0.6, 0.18), (0, -d / 2 - 0.3, 0.09), fr, 0.03, r)
     # windows
-    gl = mat(hexc("#ffd27a"), 0.3, emit=3.0) if NIGHT else mat(hexc("#8fd3ff"), 0.15, emit=0.15)
+    gl = mat(hexc(WIN), 0.2, emit=2.2) if WIN else (mat(hexc("#ffd27a"), 0.3, emit=3.0) if NIGHT else mat(hexc("#8fd3ff"), 0.15, emit=0.15))
     for fl in range(floors):
         zz = 1.6 + fl * h + (0.6 if fl else 0)
         for wx in (-w / 2 + 0.9, w / 2 - 0.9):
