@@ -578,7 +578,7 @@ def n39(C):
     ruby.neck_len(0, 10.0)
     ruby.key(1, head=-12); ruby.key(C.n, head=12)
     for i in range(3):
-        P.bird(-5 + i * 1.2, -13.5 + i * 0.5, 13.2 + i * 0.4, 1, C.n, dx=9, seed=i)
+        P.bird(-5 + i * 1.2, -8.0 + i * 0.6, 12.6 + i * 0.5, 1, C.n, dx=9, seed=i)
     for k in range(4):
         K.cloud(-25 + k * 16, 30, 16 + (k % 2) * 3, 1.8, seed=k)
     hz = 0.9 + 0.88 + 10.0 + 0.3
