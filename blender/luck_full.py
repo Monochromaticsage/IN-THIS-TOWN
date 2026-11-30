@@ -116,7 +116,11 @@ def rich_hill():
     K.box("statueb", (1.2, 1.2, 1.0), (1.0, -6.0, 0.5), K.mat(K.hexc("#f1f3f5"), 0.6), 0.04)
     K.prim("sphere", "statue", (1.0, -6.0, 1.9), (0.6, 0.6, 0.9), gold, segments=16, ring_count=8)
     K.text("$", (1.0, -5.35, 1.95), 0.8, gold, rot=(R(90), 0, math.pi), extrude=0.06)
-    K.road(120, 7, y=4.0)
+    K.fence(-26, 30, 1.5)
+    fl = [K.mat(K.hexc(c), 0.6) for c in ("#ff4d6d", "#ffd43b", "#f783ac", "#ffffff")]
+    rnd = random.Random(4)
+    for i in range(70):
+        K.prim("ico", "flower", (rnd.uniform(-24, 28), rnd.uniform(0.2, 1.2), 0.15), (0.14,) * 3, fl[i % 4], subdivisions=1)
     K.backdrop()
     for k in range(5):
         K.cloud(-40 + k * 18, -70, 18 + (k % 2) * 4, 1.8, seed=k)
@@ -216,7 +220,7 @@ def u04(C):
         fam.append(c)
     cam = (5.4, 1.8, 4.2)
     K.camera(1, C.n, cam, (4.8, 1.0, 3.9), (0, -7.0, 2.4), lens=20)
-    U.cash_pop("+$1,000,000", (0, -6.0, Z + 4.0), fm, cam, size=0.62)
+    U.cash_pop("+$1,000,000", (0.3, -4.6, Z + 3.7), fm, cam, size=0.85)
 
 
 def u05(C):
@@ -225,7 +229,7 @@ def u05(C):
         c = P.char(f"rich{i}", (x, y, 0.04), 180, sp, face="smile")
         c.sunglasses()
         c.idle(1, C.n, amp=3)
-    K.camera(1, C.n, (-9.0, 16.0, 7.5), (8.0, 15.0, 6.5), (-13.0, -18.0, 5.5), (11.0, -11.0, 3.0), lens=22)
+    K.camera(1, C.n, (-10.0, 13.0, 4.2), (7.0, 12.0, 3.8), (-14.0, -18.0, 6.5), (10.0, -12.0, 4.0), lens=22)
 
 
 def u06(C):
@@ -250,7 +254,7 @@ def u06(C):
         dup.data.materials.append(gm)
         K.link(dup)
         dup.parent = o.parent
-        dup.scale = (1.03, 1.03, 1.03)
+        dup.scale = tuple(v * 1.04 for v in o.scale)
         K.vis(dup, glow_from, None)
     U.sparkles((0, -4.8, Z + 2.9), glow_from, C.n, n=8, area=(0.6, 0.3, 0.4), color="#fff3a0")
     K.camera(1, C.n, (1.2, -1.3, 2.6), (1.0, -1.6, 2.6), (0, -4.8, 2.6), lens=24)
@@ -286,7 +290,7 @@ def u08(C):
     nb.idle(1, C.n, amp=2)
     nb.key(1, headtilt=-6)
     fz = face_z(BALC[2])
-    K.camera(1, C.n, (BALC[0] + 0.45, BALC[1] + 2.4, fz + 0.15), (BALC[0] + 0.35, BALC[1] + 2.0, fz + 0.12),
+    K.camera(1, C.n, (BALC[0] + 0.5, BALC[1] + 3.0, fz + 0.2), (BALC[0] + 0.4, BALC[1] + 2.6, fz + 0.15),
              (BALC[0], BALC[1] + 0.2, fz + 0.05), lens=35, dof=2.8)
 
 
@@ -310,7 +314,7 @@ def u09(C):
     h.keyframe_insert("location", frame=1)
     h.location = (POOL[0], POOL[1], 9.5)
     h.keyframe_insert("location", frame=C.n + 2)
-    K.camera(1, C.n, (22.0, 9.0, 5.5), (21.0, 8.0, 5.0), (12.0, -8.0, 3.5), (12.0, -8.5, 4.0), lens=20)
+    K.camera(1, C.n, (21.0, 6.5, 3.6), (20.0, 5.6, 3.4), (12.0, -9.0, 4.2), (12.0, -9.5, 4.6), lens=20)
 
 
 def u10(C):
@@ -330,7 +334,7 @@ def u10(C):
     h.keyframe_insert("rotation_euler", frame=fp + 14)
     U.splash((POOL[0], POOL[1], 0.3), fp, n=60, height=5.0, spread=4.0)
     rm.shock(fp)
-    K.camera(1, C.n, (21.0, 7.0, 4.6), (20.4, 6.4, 4.3), (12.0, -7.5, 2.6), (12.0, -7.5, 1.8), lens=22)
+    K.camera(1, C.n, (20.5, 5.0, 3.4), (20.0, 4.5, 3.2), (12.0, -8.0, 3.0), (12.0, -8.0, 2.2), lens=22)
     K.shake(bpy.context.scene.camera, fp, fp + 10, 0.06)
 
 
@@ -338,16 +342,15 @@ def u11(C):
     rm = pool_scene(C.n, wet=True)
     rm.face_seq([(0, "happy")])
     rm.key(1, armL=150, armR=150, armLz=-20, armRz=-20)
-    Q.tears(rm, 1, C.n + 2, every=4)
     h, rot_, tr = U.helicopter((POOL[0] - 0.5, POOL[1], -0.9), rot=R(20))
     h.rotation_euler = (R(8), R(-14), R(20))
-    P.money_rain((POOL[0] + 4.3, POOL[1] + 2.0, 0.2), 1, C.n, n=50, area=2.0, top=3.6, seed=3)
+    P.money_rain((POOL[0] + 4.7, POOL[1] + 0.6, 0.2), 1, C.n, n=36, area=1.6, top=3.4, seed=3)
     root = rm.root.location
     d = (math.sin(R(200)), -math.cos(R(200)))
     fz = face_z(0.16)
     cam = (root.x + d[0] * 2.3 + 0.3, root.y + d[1] * 2.3, fz + 0.1)
     K.camera(1, C.n, cam, (cam[0] + 0.1, cam[1] - 0.2, cam[2]), (root.x, root.y, fz - 0.15), lens=32, dof=2.8)
-    U.cash_pop("+$50,000,000", (root.x - 0.1, root.y + 0.3, fz + 0.75), 2, cam, size=0.15)
+    U.cash_pop("+$50,000,000", (root.x + 0.1, root.y + 0.25, fz + 0.62), 2, cam, size=0.13, rise=0.05)
 
 
 def ruby_street(seed=8, house=True):
@@ -398,13 +401,14 @@ def u15(C):
     r.key(1, rot=-90)
     for f in range(1, C.n, 5):
         r.key(f, armL=150, armLz=-10)
-    K.camera(1, C.n, (6.5, 4.5, 3.6), (6.0, 4.0, 3.4), (-1.5, -3.5, 1.6), (-3.0, -3.5, 1.6), lens=20)
+    K.camera(1, C.n, (4.2, -0.6, 2.4), (2.6, -0.9, 2.3), (1.0, -4.6, 1.5), (-3.0, -4.2, 1.5), lens=22)
 
 
 def u16(C):
     ruby_street(seed=10)
     P.bus_stop(-1.0, -5.2, rot=math.pi)
-    r = ruby((-3.5, -4.8, Z), 200, face="happy")
+    RX = -1.9
+    r = ruby((RX, -4.8, Z), 200, face="happy")
     ff = C.w("Finally")
     fh = C.w("hundred")
     r.key(1, armL=0, armR=0, armLz=4, armRz=4, hipz=0)
@@ -415,9 +419,9 @@ def u16(C):
         r.key(f + 5, hipz=0.0, armL=150, armR=150)
     fz = face_z(Z)
     d = (math.sin(R(200)), -math.cos(R(200)))
-    cam = (-3.5 + d[0] * 2.6, -4.8 + d[1] * 2.6, fz + 0.2)
-    K.camera(1, C.n, cam, (cam[0], cam[1] + 0.25, cam[2] + 0.1), (-3.5, -4.8, fz), (-3.5, -4.8, fz + 0.15), lens=30, dof=3.2)
-    U.cash_pop("+$100?", (-3.5 + d[0] * 0.3 + 0.35, -4.8 + d[1] * 0.3, fz + 0.75), fh, cam, size=0.2, color="#fcc419")
+    cam = (RX + d[0] * 2.6, -4.8 + d[1] * 2.6, fz + 0.2)
+    K.camera(1, C.n, cam, (cam[0], cam[1] + 0.25, cam[2] + 0.1), (RX, -4.8, fz), (RX, -4.8, fz + 0.15), lens=30, dof=3.2)
+    U.cash_pop("+$100?", (RX + d[0] * 0.4, -4.8 + d[1] * 0.4, fz + 0.95), fh, cam, size=0.2, color="#fcc419", rise=0.1)
 
 
 def u17(C):
@@ -454,7 +458,7 @@ def u18(C):
     cam1 = (rx1 + 0.35, -1.75 + 2.4, fz + 0.15)
     c = K.camera(1, C.n + 1, cam0, cam1, (rx0, -1.75, fz), (rx1, -1.75, fz), lens=32, dof=3.0)
     lin(c)
-    U.cash_pop("$0", (-0.6 - 0.55, -0.2, fz + 0.55), C.w("Zero"), cam0, size=0.32, color="#fa5252", parent=lm, zrot=0.0, rise=0.2)
+    U.cash_pop("$0", (-0.6 - 0.42, -0.25, fz + 0.5), C.w("Zero"), cam0, size=0.26, color="#fa5252", parent=lm, zrot=0.0, rise=0.15)
 
 
 def storm_set(night=True):
@@ -472,7 +476,7 @@ def u19(C):
     U.bolt((-9, -16, 14), (-8, -16, 0), [14, 52], seed=2, width=0.25)
     U.rain((0, -1.0, 0), 1, C.n, area=(6, 4), top=7, bottom=0.05, n=40, period=14, seed=5)
     K.point_light((0.0, 3.0, 3.5), "#9db8ff", 900, 2.0)
-    K.camera(1, C.n, (3.5, 6.5, 2.6), (3.0, 5.8, 2.5), (0, -1.0, 2.4), (0, -1.0, 2.6), lens=20)
+    K.camera(1, C.n, (1.6, 4.4, 2.5), (1.4, 4.0, 2.45), (0, -1.0, 2.4), (0, -1.0, 2.6), lens=20)
 
 
 def u20(C):
@@ -500,7 +504,7 @@ def u21(C):
     fz = face_z(0.04)
     cam = (0.3, 1.2, fz - 0.2)
     K.camera(1, C.n, cam, (0.25, 1.0, fz - 0.2), (0, -1.0, fz + 0.1), lens=36, dof=3.0)
-    U.cash_pop("$0", (0.55, -0.7, fz + 0.5), 3, cam, size=0.26, color="#fa5252", rise=0.1)
+    U.cash_pop("$0", (0.0, -0.85, fz + 0.62), 3, cam, size=0.22, color="#fa5252", rise=0.06)
 
 
 def shop_people(face_r="happy"):
@@ -512,8 +516,13 @@ def shop_people(face_r="happy"):
 
 def u22(C):
     sk, r = shop_people()
-    tk = U.ticket((0.0, 0.5, 1.23), rot=(0, 0, R(20)), s=0.4)
-    r.key(1, armR=-50, armRz=10)
+    r.root.location = (-1.25, -0.45, 0)
+    r.root.rotation_euler = (0, 0, R(55))
+    sk.root.rotation_euler = (0, 0, R(-35))
+    tk = U.ticket((0, 0, 0), rot=(R(90), 0, 0), s=0.32)
+    tk.parent = r.arms[1]
+    tk.location = (0, -0.22, -0.78)
+    r.key(1, armR=-70, armRz=0)
     sk.key(1, armR=-40, armRz=10)
     sk.idle(1, C.n, amp=2)
     K.camera(1, C.n, (-0.3, -3.8, 2.2), (-0.2, -3.4, 2.1), (-0.4, 0.6, 1.6), lens=26)
