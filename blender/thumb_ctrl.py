@@ -20,20 +20,20 @@ s = K.reset(res=(1080, 1920) if hi else (576, 1024), samples=16 if hi else 6)
 CF.sun()
 CF.street(seed=9, skip=CF.NORTH_OPEN + ((-1, 0), (-1, 7), (-1, -7)))
 
-d, br, b = CF.dino_bus(-30, -10, x=7.6, y=-12.5)
+d, br, b = CF.dino_bus(-30, -10, x=3.8, y=-12.5)
 CF.dino_pose(d, 1, CF.UP, jaw=16)
 g = P.char("gary", (0, 0, 0), 0, V.GARY, face="happy")
 g.root.parent = b
 g.root.location = (0.6, 0.0, 3.06)
 g.key(1, armR=170, armRz=20, armL=0, armLz=6)
 
-gf = V.giraffe((-3.4, -8.6, 0), rot=math.pi - R(10))
-gf["neck"].rotation_euler = (R(18), 0, 0)
+gf = V.giraffe((-2.5, -8.6, 0), rot=math.pi - R(10))
+gf["neck"].rotation_euler = (R(30), 0, 0)
 gf["head"].rotation_euler = (R(-12), 0, 0)
 
 r = CF.ruby((0.0, -3.7, Z), 180, face="evil")
 rm = CF.ruby_remote(r)
-r.key(1, armR=-90, armRz=-16, armL=0, armLz=6, headtilt=-6)
+r.key(1, armR=-90, armRz=-30, armL=0, armLz=6, headtilt=-6)
 
 cam = (0.15, -0.55, 2.05)
 tgt = (0.0, -4.6, 2.75)

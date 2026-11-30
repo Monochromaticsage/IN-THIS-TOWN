@@ -639,8 +639,12 @@ def dino_bus(f_bite, f_up, x=None, y=None):
     bm.matrix_parent_inverse = Matrix.Identity(4)
     bm.matrix_basis = grip.matrix_world.inverted() @ bus_road.matrix_world
     sc.frame_set(1)
-    K.vis(bus_road, None, f_bite)
-    K.vis(bm, f_bite, None)
+    if f_bite <= 0:                       # already eaten before the shot starts
+        for o in [bus_road] + list(bus_road.children_recursive):
+            o.hide_render = True
+    else:
+        K.vis(bus_road, None, f_bite)
+        K.vis(bm, f_bite, None)
     return d, bus_road, bm
 
 
