@@ -178,7 +178,7 @@ def n08(C):
     man.bend(1, 0); man.bend(fb, 0); man.bend(fb + 10, 100)
     man.face_seq([(0, "smile"), (fb, "nervous")])
     man.walk(fb + 10, C.n, (0, -3.7), (0, -4.6), step=8, swing=22)
-    K.camera(1, C.n, (5.2, -4.6, 2.2), (4.9, -4.9, 2.2), (0, -5.4, 2.2), (0, -6.0, 1.9), lens=22)
+    K.camera(1, C.n, (2.6, -3.9, 2.1), (2.4, -4.2, 2.1), (0, -5.4, 2.1), (0, -6.0, 1.9), lens=18)
 
 
 def n09(C):
@@ -271,7 +271,8 @@ def n13(C):
         dx = 1.4 + (i // 3) * 0.7 + (i % 2) * 0.3
         dg = P.dog(f"dog{i}", (x0 + dx, dy, Z), color=cols[i], scale=0.55)
         P.dog_walk(dg, 1, C.n, (x0 + dx, dy), (x1 + dx, dy), step=4)
-    K.camera(1, C.n, (x0 + 0.6, 1.2, 1.8), (x1 + 0.6, 1.2, 1.8), (x0 + 1.0, -4.8, 1.2), (x1 + 1.0, -4.8, 1.2), lens=20)
+    cam = K.camera(1, C.n, (x0 + 1.0, 0.0, 1.7), (x1 + 1.0, 0.0, 1.7), (x0 + 1.0, -4.8, 1.2), (x1 + 1.0, -4.8, 1.2), lens=22)
+    K._linear(cam); K._linear(cam.constraints[0].target)
 
 
 def n14(C):
@@ -556,7 +557,8 @@ def n37(C):
     P.debris((0, 0, 4.4), hit, n=24)
     cp = P.char("copy", (-1.8, -0.6, 0), 40, P.COPY, face="shock")
     cp.shock(hit)
-    cam = K.camera(1, C.n, (1.6, -4.2, 1.0), (1.6, -4.0, 0.9), (0, 0, 3.0), (0, 0, 4.8), lens=20)
+    bpy.context.scene.view_settings.exposure = -1.1
+    cam = K.camera(1, C.n, (1.8, -5.0, 1.4), (1.8, -4.8, 1.3), (0, 0, 2.8), (0, 0, 4.2), lens=20)
 
 
 def n38(C):
@@ -572,13 +574,15 @@ def n38(C):
 def n39(C):
     street(seed=22, span=(-35, 35), skip=[(-1, 0)], cars=[(-25, 1), (-12, -1), (9, 1), (20, -1)])
     P.shop_exterior(0, -11.5)
-    ruby = P.char("ruby", (0, -11.5, 0), 180, P.RUBY, face="happy")
+    ruby = P.char("ruby", (0, -11.5, 0), 0, P.RUBY, face="happy")
     ruby.neck_len(0, 10.0)
-    ruby.key(1, head=0); ruby.key(C.n, head=-20)
+    ruby.key(1, head=-12); ruby.key(C.n, head=12)
     for i in range(3):
-        P.bird(-6 + i * 1.2, -9 + i * 0.8, 13.5 + i * 0.4, 1, C.n, dx=9, seed=i)
+        P.bird(-5 + i * 1.2, -13.5 + i * 0.5, 13.2 + i * 0.4, 1, C.n, dx=9, seed=i)
+    for k in range(4):
+        K.cloud(-25 + k * 16, 30, 16 + (k % 2) * 3, 1.8, seed=k)
     hz = 0.9 + 0.88 + 10.0 + 0.3
-    cam = K.camera(1, C.n, (3.2, -7.6, hz + 0.6), (-1.2, -7.4, hz + 1.0), (0, -11.5, hz - 0.3), lens=22)
+    cam = K.camera(1, C.n, (-2.6, -15.8, hz + 1.4), (2.6, -15.6, hz + 1.8), (0, -11.5, hz - 1.2), (0, -11.5, hz - 1.0), lens=20)
 
 
 # =====================================================================  main
