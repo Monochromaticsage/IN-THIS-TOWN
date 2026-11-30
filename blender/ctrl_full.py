@@ -596,9 +596,11 @@ def c16(C):
 
 
 # ---- dinosaur eats the school bus
-DINO = dict(x=-1.0, y=-5.63, s=1.25)
+DINO = dict(x=6.48, y=-1.75, s=1.25, rot=-math.pi / 2)     # profile view: faces -x (image right), bites the bus' back end
 BITE = (40, 40, 0)
 UP = (-5, -20, -15)
+GRIP = (0, -1.3, -0.25)
+GRIP_UP = 105                                                 # counter-rotation so the bus sticks out ~horizontally
 
 
 def dino_pose(d, f, pose, jaw=None):
@@ -608,26 +610,38 @@ def dino_pose(d, f, pose, jaw=None):
     d["head"].rotation_euler = (R(c), 0, 0)
     for o in (d["body"], d["neck"], d["head"]):
         o.keyframe_insert("rotation_euler", frame=f)
-    for t in (d["tail"],):
-        t.rotation_euler = (R(-a * 0.6), 0, 0)
-        t.keyframe_insert("rotation_euler", frame=f)
+    d["tail"].rotation_euler = (R(-a * 0.6), 0, 0)
+    d["tail"].keyframe_insert("rotation_euler", frame=f)
     if jaw is not None:
         d["jaw"].rotation_euler = (R(jaw), 0, 0)
         d["jaw"].keyframe_insert("rotation_euler", frame=f)
 
 
-def bus_in_mouth(d, head_bus_world=None):
-    b = U.bus(0, 0, rot=0, kind="school")
-    b.parent = d["head"]
-    b.matrix_parent_inverse = Matrix.Identity(4)
-    if head_bus_world is not None:
-        bpy.context.view_layer.update()
-        b.matrix_basis = d["head"].matrix_world.inverted() @ head_bus_world
-    else:
-        b.location = (1.4, -1.45, -2.78)
-        b.scale = (0.8, 0.8, 0.8)
-        b.rotation_euler = (0, R(-5), 0)
-    return b
+def dino_bus(f_bite, f_up, x=None, y=None):
+    """Road bus + dino; at f_bite the bus is handed to a grip in the dino's mouth. Returns (dino, road_bus, mouth_bus)."""
+    x = DINO["x"] if x is None else x
+    y = DINO["y"] if y is None else y
+    bus_road = U.bus(x - 7.48, y, rot=math.pi, kind="school")
+    d = V.dino((x, y, 0), rot=DINO["rot"], s=DINO["s"])
+    grip = K.empty("grip", GRIP, d["head"])
+    grip.rotation_euler = (0, 0, 0)
+    grip.keyframe_insert("rotation_euler", frame=f_bite)
+    grip.rotation_euler = (R(GRIP_UP), 0, 0)
+    grip.keyframe_insert("rotation_euler", frame=f_up)
+    dino_pose(d, f_bite - 4, BITE, jaw=42)
+    dino_pose(d, f_bite, BITE, jaw=4)
+    dino_pose(d, f_up, UP, jaw=6)
+    sc = bpy.context.scene
+    sc.frame_set(f_bite)
+    bpy.context.view_layer.update()
+    bm = U.bus(0, 0, rot=0, kind="school")
+    bm.parent = grip
+    bm.matrix_parent_inverse = Matrix.Identity(4)
+    bm.matrix_basis = grip.matrix_world.inverted() @ bus_road.matrix_world
+    sc.frame_set(1)
+    K.vis(bus_road, None, f_bite)
+    K.vis(bm, f_bite, None)
+    return d, bus_road, bm
 
 
 def c17(C):
@@ -636,24 +650,15 @@ def c17(C):
     fl = C.w("looked")
     fapp = fl + 5
     fb = C.w("ate")
-    bus_road = U.bus(DINO["x"], -1.75, rot=math.pi, kind="school")
-    d = V.dino((DINO["x"], DINO["y"], 0), rot=math.pi, s=DINO["s"])
+    d, br, bm = dino_bus(fb + 2, fb + 22)
     K.vis(d["root"], fapp, None)
     dino_pose(d, 1, BITE, jaw=40)
-    dino_pose(d, fb - 2, BITE, jaw=42)
-    dino_pose(d, fb + 2, BITE, jaw=4)
-    dino_pose(d, fb + 22, UP, jaw=6)
-    V.chomp(d, fb + 24, C.n, step=7, open_deg=22)
+    V.chomp(d, fb + 24, C.n, step=7, open_deg=18)
     for a in d["arms"]:
         for f in range(fapp, C.n, 6):
             a.rotation_euler = (R(-50 + (25 if (f // 6) % 2 else -10)), 0, 0)
             a.keyframe_insert("rotation_euler", frame=f)
-    bpy.context.scene.frame_set(fb + 2)
-    bm = bus_in_mouth(d, bus_road.matrix_world.copy())
-    K.vis(bus_road, None, fb + 2)
-    K.vis(bm, fb + 2, None)
-    bpy.context.scene.frame_set(1)
-    r = ruby((2.6, 6.0, Z), 180, face="determined")
+    r = ruby((1.2, 6.0, Z), 180, face="determined")
     r.key(1, armR=-92, armRz=-4, armL=0)
     r.key(fl, armR=-92, armRz=-4)
     r.key(fl + 6, armR=-150, armL=-150, armLz=-25, armRz=-25, hipz=0.1)
@@ -662,9 +667,9 @@ def c17(C):
     r.key(C.w("dinosaur"), head=0)
     r.key(C.w("dinosaur") + 6, head=150, body=20)
     r.face_seq([(0, "determined"), (fl, "shock"), (C.w("dinosaur"), "scream")])
-    c = K.camera(1, C.n, (5.2, 12.5, 2.4), (5.4, 12.8, 2.6), (0.4, -3.0, 3.8), (0.0, -3.0, 4.6), lens=19)
+    c = K.camera(1, C.n, (3.6, 14.5, 2.6), (3.8, 14.8, 2.8), (1.6, -2.0, 4.2), (1.8, -2.0, 5.6), lens=19)
     tg = c.constraints[0].target
-    for f, p in ((fl, (0.4, -3.0, 3.8)), (fl + 4, (16.0, 6.0, 3.0)), (fapp + 3, (16.0, 6.0, 3.0)), (fapp + 9, (0.2, -3.0, 4.0))):
+    for f, p in ((fl, (1.6, -2.0, 4.2)), (fl + 4, (-14.0, 6.0, 3.0)), (fapp + 3, (-14.0, 6.0, 3.0)), (fapp + 9, (1.6, -2.0, 4.4))):
         tg.location = p
         tg.keyframe_insert("location", frame=f)
     K.shake(c, fb, fb + 8, 0.08)
@@ -673,21 +678,18 @@ def c17(C):
 def c18(C):
     sun()
     street(seed=9, skip=NORTH_OPEN)
-    d = V.dino((DINO["x"], DINO["y"], 0), rot=math.pi, s=DINO["s"])
-    dino_pose(d, 1, UP, jaw=8)
-    V.chomp(d, 1, C.n, step=9, open_deg=14)
-    b = bus_in_mouth(d)
-    g = P.char("gary", (1.8, 0.0, 3.05), 180 - 180, V.GARY, face="happy")
-    g.root.parent = b
-    g.root.location = (-0.55, -0.2, 3.06)
+    d, br, bm = dino_bus(-30, -10)
+    V.chomp(d, 1, C.n, step=9, open_deg=12)
+    g = P.char("gary", (0, 0, 0), 0, V.GARY, face="happy")
+    g.root.parent = bm
+    g.root.location = (0.6, 0.0, 3.06)
     g.root.rotation_euler = (0, 0, 0)
     g.key(1, armR=0, armL=0, armLz=6, armRz=6)
     fw = C.w("waved", 0)
     fg = C.w("Gary", 0)
     g.face_seq([(0, "nervous"), (fg, "happy")])
     g.wave(fw, C.n + 6, arm="R")
-    mx = DINO["x"]
-    c = K.camera(1, C.n, (mx + 3.6, 5.2, 8.2), (mx + 3.2, 4.6, 8.4), (mx + 0.2, -3.2, 8.0), (mx + 0.4, -3.0, 8.2), lens=30)
+    K.camera(1, C.n, (1.2, 8.0, 9.6), (1.0, 7.4, 9.8), (1.8, -1.75, 10.0), (1.6, -1.75, 10.2), lens=30)
 
 
 # ---- the battery at the top of YOUR screen
@@ -732,7 +734,7 @@ def c19(C):
 def c20(C):
     sun()
     street(seed=12)
-    cam = (2.8, -6.6, BATT[2] + 0.6)
+    cam = (3.2, -5.2, BATT[2] + 0.4)
     bt = V.battery(BATT, cam, s=BATT_S)
     V.blink(bt["fills"][0], 1, C.n, 10)
     base, top, lean, L = ladder_geom()
@@ -840,11 +842,11 @@ def c24(C):
     for f in range(1, C.n, 10):
         hm.location.z = Z + 0.32 + (0.015 if (f // 10) % 2 else 0.0)
         hm.keyframe_insert("location", frame=f)
-    V.sign_on_stick((-1.7, -4.6, Z), ["I QUIT"], rot=R(180) - R(15), size=0.2, w=0.9, h=0.36)
+    V.sign_on_stick((-1.65, -4.75, Z), ["I QUIT"], rot=R(180) + R(20), size=0.2, w=0.9, h=0.36)
     K.box("hcable", (0.08, 0.08, 30), (-3.6, -4.6 - 0.9, Z + 15.4), K.mat(K.hexc("#ff922b"), 0.5), 0.02)
     fs = C.w("four")
-    pop("4 SEC", (-2.4, -4.1, Z + 1.55), fs, (-1.5, -1.6, 0.9), size=0.22, color="#fa5252")
-    K.camera(1, C.n, (-1.4, -1.9, 1.05), (-1.6, -2.3, 0.95), (-2.4, -4.4, 0.6), lens=34)
+    pop("4 SEC", (-2.15, -4.3, Z + 1.25), fs, (-1.9, -1.2, 1.3), size=0.2, color="#fa5252")
+    K.camera(1, C.n, (-1.9, -1.2, 1.35), (-1.95, -1.5, 1.3), (-2.15, -4.5, 0.75), lens=30)
 
 
 def c25(C):
@@ -874,7 +876,7 @@ def c26(C):
     r.face_seq([(0, "determined")])
     for k, x in enumerate((-5.5, 6.0)):
         K.bush(x, -10.6, 1.1)
-    c1 = K.camera(1, fs, (7.5, 7.5, 3.0), (6.8, 6.6, 3.1), (0.5, -12.0, 3.4), (0.8, -12.0, 3.4), lens=22)
+    c1 = K.camera(1, fs, (5.8, 3.0, 2.6), (5.2, 2.2, 2.7), (0.6, -12.0, 3.0), (0.9, -12.0, 3.0), lens=22)
     c2 = K.camera(fs, C.n, (-1.25, -6.8, 1.45), (-1.45, -8.7, 1.3), (-1.55, -10.9, 1.2), lens=40)
     cams((1, c1), (fs, c2))
 
@@ -904,9 +906,9 @@ def c27(C):
         ld.energy = 260
         ld.keyframe_insert("energy", frame=fo + 8)
     U.sparkles((0, -0.8, 1.3), fo + 6, C.n + 10, n=10, area=(0.5, 0.3, 0.3))
-    r = ruby((0.95, -1.7, 0), 160, face="shock")
+    r = ruby((1.5, -1.6, 0), 200, face="shock")
     r.key(1, armL=0, armR=0, armLz=4, armRz=4, headx=8)
-    K.camera(1, C.n, (2.9, -3.7, 2.5), (2.7, -3.4, 2.45), (0.1, 0.0, 1.3), lens=26)
+    K.camera(1, C.n, (-2.2, -3.6, 2.5), (-2.0, -3.3, 2.45), (0.3, 0.1, 1.35), lens=26)
 
 
 def c28(C):
@@ -917,7 +919,7 @@ def c28(C):
     pl = K.point_light((0, -0.8, 1.6), "#fff1a8", 220, 0.4)
     U.sparkles((0, -0.78, 1.15), 1, C.n + 10, n=14, area=(0.45, 0.4, 0.2), size=0.06)
     fv = C.w("viewer")
-    K.camera(1, C.n, (0.55, -2.4, 2.5), (0.04, -1.25, 1.62), (0, -0.78, 0.98), (0, -0.74, 0.98), lens=40)
+    K.camera(1, C.n, (0.5, -2.1, 2.6), (0.03, -1.0, 1.85), (0, -0.62, 0.98), (0, -0.55, 0.98), lens=40)
 
 
 def c29(C):
@@ -931,7 +933,7 @@ def c29(C):
     rm = V.remote((0, 0, 0), s=0.55)
     r.hold(rm["root"], "R")
     rm["root"].rotation_euler = (R(180), 0, 0)
-    r.key(1, armR=-120, armRz=-18, armL=0, armLz=4)
+    r.key(1, armR=-105, armRz=-26, armL=0, armLz=4)
     talk(r, C, moods=((0, "evil", "sly"),))
     for f in range(1, C.n, 6):
         r.key(f, hipz=0.03 if (f // 6) % 2 else 0.0)
@@ -958,18 +960,18 @@ def ruby_remote(r, dead=False):
 
 
 def click(r, f, cam, flash=True):
-    r.key(f - 3, armR=-90, armRz=-14)
-    r.key(f, armR=-84, armRz=-14)
-    r.key(f + 3, armR=-90, armRz=-14)
+    r.key(f - 3, armR=-90, armRz=-32)
+    r.key(f, armR=-84, armRz=-32)
+    r.key(f + 3, armR=-90, armRz=-32)
     if flash:
         V.ripple(cam_point(cam, SEAM_TGT, 0.6, 0.12, -0.15, SEAM_LENS), cam, f, n=2, size=0.08, color="#ff8787")
 
 
 def aim(r, f0=1):
-    r.key(f0, armR=-90, armRz=-14, armL=0, armLz=4)
+    r.key(f0, armR=-90, armRz=-32, armL=0, armLz=4)
 
 
-def two_line_pop(l1, l2, f, color, cam=SEAM_CAM, tgt=SEAM_TGT, v=0.6, size=0.075):
+def two_line_pop(l1, l2, f, color, cam=SEAM_CAM, tgt=SEAM_TGT, v=0.82, size=0.09):
     pop(l1, cam_point(cam, tgt, 1.5, 0, v, SEAM_LENS), f, cam, size=size, color=color, rise=0.03)
     pop(l2, cam_point(cam, tgt, 1.5, 0, v - 0.16, SEAM_LENS), f + 3, cam, size=size * 1.25, color=color, rise=0.03)
 
@@ -981,7 +983,7 @@ def c30(C):
     fc = C.w("Click")
     click(r, fc, SEAM_CAM)
     fm = C.w("manually")
-    two_line_pop("BREATHING:", "MANUAL", fm, "#4dabf7")
+    two_line_pop("BREATHING:", "MANUAL", fm, "#1c7ed6")
     seq = [(0, "sly"), (fc + 4, "smile")]
     f = fm + 10
     k = 0
@@ -1001,7 +1003,7 @@ def c31(C):
     fc = C.w("Click")
     click(r, fc, SEAM_CAM)
     ft = C.w("tongue")
-    two_line_pop("TONGUE:", "ON", ft, "#f783ac")
+    two_line_pop("TONGUE:", "ON", ft, "#e64980")
     r.face_seq([(0, "sly"), (fc + 4, "smile"), (ft, "tongue")])
     r.key(ft, headtilt=0)
     r.key(ft + 6, headtilt=12)
@@ -1070,13 +1072,13 @@ def c35(C):
     click(r, fc2, SEAM_CAM, flash=False)
     click(r, fc2 + 6, SEAM_CAM, flash=False)
     fo = C.w("Oh")
-    r.key(fo, armR=-90, armRz=-14, headx=0)
+    r.key(fo, armR=-90, armRz=-32, headx=0)
     r.key(fo + 6, armR=-128, armRz=-34, headx=18, headtilt=6)
     ft = C.w("too")
     r.key(ft, armR=-128, armRz=-34, headx=16)
     r.key(ft + 6, armR=-70, armRz=-10, headx=0, headtilt=0)
     r.face_seq([(0, "sly"), (fc2, "nervous"), (fo, "shock"), (ft + 4, "deadpan")])
-    bt = V.battery(cam_point(SEAM_CAM, SEAM_TGT, 1.6, -0.45, 0.25, SEAM_LENS), SEAM_CAM, s=0.08,
+    bt = V.battery(cam_point(SEAM_CAM, SEAM_TGT, 1.6, -0.22, 0.3, SEAM_LENS), SEAM_CAM, s=0.08,
                    levels=((1, 0.04, "0%"),))
     K.vis(bt["root"], fo + 6, None)
     V.blink(bt["fills"][0], fo + 6, C.n, 6)
@@ -1091,7 +1093,7 @@ def c36(C):
     r.key(ft, armR=-175, armRz=-10)
     r.key(ft + 6, armR=-40, armRz=0)
     K.vis(rm["root"], None, ft)
-    rf = V.remote((-0.55, -4.1, 2.9), s=0.5, dead=True)
+    rf = V.remote((-0.55, -4.1, 2.9), s=0.5, dead=True)["root"]
     rf.keyframe_insert("location", frame=ft)
     rf.location = (0.8, -8.5, 6.5)
     rf.keyframe_insert("location", frame=ft + 18)

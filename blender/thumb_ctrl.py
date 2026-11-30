@@ -18,14 +18,13 @@ Z = 0.18
 hi = "--hi" in sys.argv
 s = K.reset(res=(1080, 1920) if hi else (576, 1024), samples=16 if hi else 6)
 CF.sun()
-CF.street(seed=9, skip=CF.NORTH_OPEN + ((-1, 0), (-1, 7)))
+CF.street(seed=9, skip=CF.NORTH_OPEN + ((-1, 0), (-1, 7), (-1, -7)))
 
-d = V.dino((3.2, -10.5, 0), rot=math.pi + R(12), s=1.25)
+d, br, b = CF.dino_bus(-30, -10, x=7.6, y=-12.5)
 CF.dino_pose(d, 1, CF.UP, jaw=16)
-b = CF.bus_in_mouth(d)
 g = P.char("gary", (0, 0, 0), 0, V.GARY, face="happy")
 g.root.parent = b
-g.root.location = (-0.55, -0.2, 3.06)
+g.root.location = (0.6, 0.0, 3.06)
 g.key(1, armR=170, armRz=20, armL=0, armLz=6)
 
 gf = V.giraffe((-3.4, -8.6, 0), rot=math.pi - R(10))
