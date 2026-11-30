@@ -689,7 +689,7 @@ def c18(C):
     fg = C.w("Gary", 0)
     g.face_seq([(0, "nervous"), (fg, "happy")])
     g.wave(fw, C.n + 6, arm="R")
-    K.camera(1, C.n, (1.2, 8.0, 9.6), (1.0, 7.4, 9.8), (1.8, -1.75, 10.0), (1.6, -1.75, 10.2), lens=30)
+    K.camera(1, C.n, (2.0, 8.4, 9.4), (1.8, 7.8, 9.6), (2.8, -1.75, 9.8), (2.6, -1.75, 10.0), lens=30)
 
 
 # ---- the battery at the top of YOUR screen
@@ -896,7 +896,7 @@ def c27(C):
     s.face_seq([(0, "sly"), (fo + 4, "evil")])
     dr = L["drawer"]
     dr.keyframe_insert("location", frame=fo)
-    dr.location = (0, -0.78, 0.8)
+    dr.location = (0, -1.1, 0.8)
     dr.keyframe_insert("location", frame=fo + 8)
     pl = K.point_light((0, -0.7, 1.4), "#fff1a8", 0, 0.4)
     ld = pl.data if hasattr(pl, "data") else None
@@ -914,18 +914,19 @@ def c27(C):
 def c28(C):
     L = V.lab_interior()
     dr = L["drawer"]
-    dr.location = (0, -0.78, 0.8)
-    rm = V.remote((0, 0.0, 0.17), dr, s=0.8, rot=(R(-90), 0, 0))
-    pl = K.point_light((0, -0.8, 1.6), "#fff1a8", 220, 0.4)
-    U.sparkles((0, -0.78, 1.15), 1, C.n + 10, n=14, area=(0.45, 0.4, 0.2), size=0.06)
+    dr.location = (0, -1.1, 0.8)
+    L["glow"].scale = (0.6, 0.6, 1)
+    rm = V.remote((0, -0.22, 0.17), dr, s=0.8, rot=(R(-90), 0, 0))
+    pl = K.point_light((0, -1.5, 2.2), "#fff1a8", 90, 0.6)
+    U.sparkles((0, -1.3, 1.15), 1, C.n + 10, n=14, area=(0.45, 0.4, 0.2), size=0.06)
     fv = C.w("viewer")
-    K.camera(1, C.n, (0.5, -2.1, 2.6), (0.03, -1.0, 1.85), (0, -0.62, 0.98), (0, -0.55, 0.98), lens=40)
+    K.camera(1, C.n, (0.45, -2.8, 2.45), (0.03, -1.95, 1.75), (0, -1.25, 0.98), (0, -1.18, 0.98), lens=40)
 
 
 def c29(C):
     L = V.lab_interior()
     dr = L["drawer"]
-    dr.location = (0, -0.78, 0.8)
+    dr.location = (0, -1.1, 0.8)
     s = scientist()
     s.key(1, armL=0, armR=0, armLz=4, armRz=4)
     s.face_seq([(0, "nervous")])
@@ -1078,7 +1079,7 @@ def c35(C):
     r.key(ft, armR=-128, armRz=-34, headx=16)
     r.key(ft + 6, armR=-70, armRz=-10, headx=0, headtilt=0)
     r.face_seq([(0, "sly"), (fc2, "nervous"), (fo, "shock"), (ft + 4, "deadpan")])
-    bt = V.battery(cam_point(SEAM_CAM, SEAM_TGT, 1.6, -0.22, 0.3, SEAM_LENS), SEAM_CAM, s=0.08,
+    bt = V.battery(cam_point(SEAM_CAM, SEAM_TGT, 1.6, -0.3, 0.8, SEAM_LENS), SEAM_CAM, s=0.08,
                    levels=((1, 0.04, "0%"),))
     K.vis(bt["root"], fo + 6, None)
     V.blink(bt["fills"][0], fo + 6, C.n, 6)
