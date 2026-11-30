@@ -874,6 +874,9 @@ if __name__ == "__main__":
     C = Ctx(sid)
     s = K.reset(samples=6)
     globals()[sid](C)
+    for cu in bpy.data.curves:          # every 3D sign/caption in bold (default font draws "1" like "I")
+        if isinstance(cu, bpy.types.TextCurve):
+            cu.font = U.bold_font()
     print("SHOT", sid, "frames", C.n)
     if "--build" in sys.argv:
         sys.exit(0)

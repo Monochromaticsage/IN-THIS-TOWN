@@ -83,6 +83,15 @@ def buzz(o, f0, f1, amp=0.02):
 
 
 # ------------------------------------------------------------------ money text pops
+_FONT = []
+
+
+def bold_font():
+    if not _FONT:
+        _FONT.append(bpy.data.fonts.load("/usr/share/fonts/opentype/inter/Inter-Black.otf", check_existing=True))
+    return _FONT[0]
+
+
 def cash_pop(txt, loc, f, cam, size=0.6, color="#40c057", rise=0.5, f_end=None, outline="#ffffff", parent=None, zrot=None):
     r = empty("pop", loc, parent)
     r.rotation_euler = (0, 0, face_to(loc, cam) if zrot is None else zrot)
@@ -90,7 +99,9 @@ def cash_pop(txt, loc, f, cam, size=0.6, color="#40c057", rise=0.5, f_end=None, 
     t = text(txt, (0, 0, 0), size, em, extrude=0.04, parent=r)
     t2 = text(txt, (0, 0.03, 0), size * 1.0, mat(hexc(outline), 0.5, emit=0.6), extrude=0.0, parent=r)
     t2.scale = (1.06, 1.12, 1.0)
+    fnt = bold_font()
     for o in (t, t2):
+        o.data.font = fnt
         o.data.bevel_depth = 0.006 if o is t else 0.0
     t2.data.offset = size * 0.04
     r.scale = (0.01,) * 3
