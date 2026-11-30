@@ -31,6 +31,11 @@ def reset(res=(576, 1024), samples=12):
     s.view_settings.exposure = 0.0
     s.render.image_settings.file_format = "PNG"
     s.render.film_transparent = False
+    for k, v in (("shadow_resolution_scale", 0.5), ("shadow_ray_count", 1), ("shadow_step_count", 4)):
+        try:
+            setattr(s.eevee, k, v)
+        except Exception:
+            pass
     bpy.context.preferences.edit.keyframe_new_interpolation_type = "BEZIER"
     _MATS.clear()
     return s
@@ -367,9 +372,9 @@ class Char:
             box(name + f"_sleeve{i}", (0.42, 0.42, 0.5), (0, 0, -0.2), sh, 0.06, am)
             box(name + f"_hand{i}", (0.4, 0.4, 0.42), (0, 0, -0.62), sk, 0.08, am)
             self.arms.append(am)
-        self.neck = empty(name + "_neck", (0, 0, 0.92), self.hip)
-        self.neckcol = box(name + "_neckcol", (0.34, 0.32, 1.0), (0, 0, 0.5), sk, 0, self.hip)
-        self.neckcol.location = (0, 0, 0.88)
+        self.neckbase = empty(name + "_nb", (0, 0, 0.88), self.hip)
+        self.neck = empty(name + "_neck", (0, 0, 0.04), self.neckbase)
+        self.neckcol = box(name + "_neckcol", (0.34, 0.32, 1.0), (0, 0, 0.5), sk, 0, self.neckbase)
         self.neckcol.scale = (1, 1, 0.001)
         self.head = box(name + "_head", (0.66, 0.6, 0.62), (0, 0, 0.33), sk, 0.12, self.neck)
         self._faces = {}
@@ -497,10 +502,18 @@ class Char:
             self.root.keyframe_insert("rotation_euler", frame=f)
 
     def neck_len(self, f, length):
-        self.neck.location = (0, 0, 0.92 + length)
+        self.neck.location = (0, 0, 0.04 + length)
         self.neck.keyframe_insert("location", frame=f)
         self.neckcol.scale = (1, 1, max(length + 0.06, 0.001))
         self.neckcol.keyframe_insert("scale", frame=f)
+
+    def bend(self, f, deg, side=0):
+        self.neckbase.rotation_euler = (math.radians(deg), math.radians(side), 0)
+        self.neckbase.keyframe_insert("rotation_euler", frame=f)
+
+    def nod(self, f0, times=2, step=5, amt=16):
+        for i in range(times * 2 + 1):
+            self.key(f0 + i * step, headx=(amt if i % 2 else 0))
 
     def shake_no(self, f0, times=3, step=4):
         for i in range(times * 2 + 1):
@@ -730,13 +743,66 @@ PASTEL = ["#5fe3c0", "#3d8bff", "#ffd23f", "#ff7eb0", "#b38cff", "#ffa34d", "#7e
 ROOFS = ["#3b5bdb", "#e8590c", "#2b8a3e", "#c2255c", "#5f3dc4", "#1971c2"]
 
 
+def grass_mat(color="#5ed13f"):
+    m = bpy.data.materials.new("grass")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 0.6
+    nz.inputs["Detail"].default_value = 3
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*hexc("#4cc236"), 1)
+    ramp.color_ramp.elements[1].color = (*hexc("#7be05a"), 1)
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.9
+    m.diffuse_color = (*hexc(color), 1)
+    return m
+
+
 def ground(size=300, color="#5ed13f"):
-    p = prim("plane", "ground", (0, 0, 0), (1, 1, 1), mat(hexc(color), 0.9), size=size)
+    p = prim("plane", "ground", (0, 0, 0), (1, 1, 1), grass_mat(color), size=size)
     return p
 
 
+def backdrop(y_far=34, span=120, seed=5):
+    """Distant hills and tree line so the horizon is never empty."""
+    import random
+    rnd = random.Random(seed)
+    hm = mat(hexc("#57c84a"), 0.9)
+    tm = mat(hexc("#2f9e44"), 0.85)
+    for side in (-1, 1):
+        for i in range(9):
+            x = -span / 2 + i * span / 8 + rnd.uniform(-5, 5)
+            prim("sphere", "hill", (x, side * (y_far + 18 + rnd.uniform(0, 8)), -6), (rnd.uniform(16, 24), 10, rnd.uniform(9, 13)), hm,
+                 segments=24, ring_count=12)
+        for i in range(30):
+            x = -span / 2 + i * span / 29 + rnd.uniform(-1.5, 1.5)
+            yy = side * (y_far + rnd.uniform(0, 6))
+            sc = rnd.uniform(1.6, 2.6)
+            prim("ico", "ftree", (x, yy, sc * 1.4), (sc, sc, sc * 1.1), tm, subdivisions=2)
+
+
+def car(x, y, rot=0, color="#e03131"):
+    r = empty("car", (x, y, 0))
+    r.rotation_euler = (0, 0, rot)
+    body = mat(hexc(color), 0.25)
+    gl = mat(hexc("#9fdcff"), 0.1)
+    box("cbody", (3.6, 1.7, 0.75), (0, 0, 0.7), body, 0.2, r, seg=3)
+    box("ccab", (2.0, 1.55, 0.7), (-0.2, 0, 1.35), body, 0.2, r, seg=3)
+    box("cwin", (2.05, 1.6, 0.48), (-0.2, 0, 1.38), gl, 0.15, r)
+    wm = mat(hexc("#222222"), 0.6)
+    for wx in (-1.15, 1.15):
+        for wy in (-0.82, 0.82):
+            prim("cyl", "wheel", (wx, wy, 0.36), (0.36, 0.36, 0.14), wm, r, rot=(math.radians(90), 0, 0), vertices=20)
+    for wy in (-0.55, 0.55):
+        box("hl", (0.05, 0.3, 0.16), (1.8, wy, 0.8), mat(hexc("#fff3bf"), 0.3, emit=1.0), 0.03, r)
+    return r
+
+
 def road(length=200, width=7, y=0, along="x"):
-    dark = mat(hexc("#4a4f5c"), 0.85)
+    dark = mat(hexc("#5a5c60"), 0.85)
     side = mat(hexc("#f4f6f8"), 0.6)
     wh = mat(hexc("#ffffff"), 0.6)
     if along == "x":
@@ -802,6 +868,34 @@ def house(x, y, rot=0, color=None, roof=None, w=4.2, d=4.0, h=3.2, seed=0, floor
     # side windows
     for sx in (-1, 1):
         box("swin", (0.1, 0.9, 0.9), (sx * (w / 2 + 0.02), 0, 1.7), gl, 0.02, r)
+    # corner trim boards
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box("trim", (0.16, 0.16, H), (sx * (w / 2), sy * (d / 2), H / 2), fr, 0.02, r)
+    box("band", (w + 0.1, d + 0.1, 0.14), (0, 0, H - 0.05), fr, 0.02, r)
+    # porch roof + columns over the door
+    box("porchroof", (2.0, 1.2, 0.14), (0, -d / 2 - 0.55, 2.35), mat(hexc(roof), 0.6), 0.04, r)
+    for px in (-0.85, 0.85):
+        box("porchcol", (0.14, 0.14, 2.2), (px, -d / 2 - 1.05, 1.18), fr, 0.03, r)
+    # chimney
+    box("chimney", (0.55, 0.55, 1.6), (w / 2 - 0.8, 0.5, H + 1.0), mat(hexc("#b5523b"), 0.8), 0.04, r)
+    box("chimcap", (0.68, 0.68, 0.12), (w / 2 - 0.8, 0.5, H + 1.82), mat(hexc("#7a3326"), 0.8), 0.03, r)
+    # flower boxes under ground-floor windows
+    fcols = ["#ff4d6d", "#ffd43b", "#ff922b", "#f783ac", "#ffffff"]
+    for wx in (-w / 2 + 0.9, w / 2 - 0.9):
+        box("fbox", (1.0, 0.28, 0.22), (wx, -d / 2 - 0.2, 0.95), mat(hexc("#8b5a2b"), 0.8), 0.03, r)
+        for k in range(4):
+            prim("ico", "flower", (wx - 0.36 + k * 0.24, -d / 2 - 0.2, 1.12), (0.1, 0.1, 0.1),
+                 mat(hexc(fcols[(seed + k) % len(fcols)]), 0.6), r, subdivisions=1)
+    # bushes along the front
+    bm_ = mat(hexc("#3fb950"), 0.8)
+    for bx_ in (-w / 2 + 0.5, w / 2 - 0.5):
+        box("hbush", (0.9, 0.7, 0.75), (bx_, -d / 2 - 0.45, 0.37), bm_, 0.25, r, seg=3)
+    # path + mailbox
+    box("path", (1.0, 1.6, 0.03), (0, -d / 2 - 1.4, 0.015), mat(hexc("#d9d2c5"), 0.8), 0.01, r)
+    mb = mat(hexc(["#1c7ed6", "#e03131", "#2b8a3e", "#212529"][seed % 4]), 0.4)
+    box("mbpost", (0.1, 0.1, 1.0), (1.3, -d / 2 - 2.0, 0.5), mat(hexc("#ffffff"), 0.6), 0.01, r)
+    box("mbox", (0.3, 0.5, 0.3), (1.3, -d / 2 - 2.0, 1.1), mb, 0.08, r)
     return r
 
 
@@ -874,7 +968,7 @@ def cloud(x, y, z, s=1.0, seed=0):
     return r
 
 
-def neighborhood(day=True, rows=(-9.5, 9.5), span=(-40, 40), seed=0, lamps_on=False, skip=()):
+def neighborhood(day=True, rows=(-9.5, 9.5), span=(-40, 40), seed=0, lamps_on=False, skip=(), cars=(), clouds=True):
     """Street along X at y=0. Houses on both sides facing the road."""
     road(span[1] - span[0] + 60)
     i = seed
@@ -889,7 +983,11 @@ def neighborhood(day=True, rows=(-9.5, 9.5), span=(-40, 40), seed=0, lamps_on=Fa
             if day or True:
                 lamp(x + 3.5, side * 5.0, on=lamps_on) if i % 2 == 0 else None
             i += 1
-    if day:
+    backdrop()
+    ccols = ["#e03131", "#1c7ed6", "#fab005", "#ffffff", "#7048e8", "#12b886"]
+    for k, (x, side) in enumerate(cars):
+        car(x, side * 2.55, rot=0 if side < 0 else math.pi, color=ccols[(k + seed) % len(ccols)])
+    if day and clouds:
         for k in range(6):
             cloud(-30 + k * 13, 60 + (k % 2) * 20, 16 + (k % 3) * 3, 1.5 + (k % 2) * 0.5, seed=k)
 

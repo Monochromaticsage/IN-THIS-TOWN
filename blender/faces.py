@@ -115,6 +115,21 @@ def cat_face(expr):
     return im
 
 
+def dog_face(expr="happy"):
+    im, d = base()
+    for cx in (176, 336):
+        d.ellipse([cx - 42, 170, cx + 42, 270], fill=INK)
+        d.ellipse([cx - 22, 184, cx + 2, 210], fill=WHITE)
+    d.ellipse([206, 300, 306, 370], fill=INK)            # nose
+    d.ellipse([228, 308, 252, 324], fill=(120, 120, 120, 255))
+    d.line([(256, 370), (256, 400)], fill=INK, width=8)
+    d.arc([196, 360, 258, 430], 20, 160, fill=INK, width=8)
+    d.arc([254, 360, 316, 430], 20, 160, fill=INK, width=8)
+    if expr == "happy":
+        d.chord([226, 400, 286, 480], 0, 180, fill=(255, 110, 140, 255))
+    return im
+
+
 EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous"]
 
 if __name__ == "__main__":
@@ -125,4 +140,5 @@ if __name__ == "__main__":
         face(e, ("glasses",)).save(f"{out}/face_{e}_glasses.png")
     for e in ("happy", "guilty"):
         cat_face(e).save(f"{out}/cat_{e}.png")
+    dog_face("happy").save(f"{out}/dog_happy.png")
     print("faces ok")
