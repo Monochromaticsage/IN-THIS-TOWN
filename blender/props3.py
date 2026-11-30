@@ -741,3 +741,140 @@ def bush_big(x, y, s=1.0):
     for (bx, by, bz, br) in ((0, 0, 0.6, 0.8), (0.7, 0.1, 0.5, 0.6), (-0.7, 0, 0.5, 0.65), (0.2, -0.1, 1.0, 0.55)):
         prim("ico", "bb", (bx * s, by * s, bz * s), (br * s,) * 3, gm, r, subdivisions=3)
     return r
+
+
+# ------------------------------------------------------------------ comedy props
+def piano(loc, rot=0.0):
+    r = empty("piano", loc)
+    r.rotation_euler = (0, 0, rot)
+    blk = mat(hexc("#15161a"), 0.25)
+    wh = mat(hexc("#ffffff"), 0.4)
+    box("pbody", (1.7, 1.0, 0.45), (0, 0.1, 1.05), blk, 0.08, r)
+    box("plid", (1.7, 1.0, 0.06), (0, 0.35, 1.5), blk, 0.03, r).rotation_euler = (R(-28), 0, 0)
+    box("pkeys", (1.3, 0.26, 0.06), (0, -0.48, 0.96), wh, 0.01, r)
+    for i in range(9):
+        if i % 3 != 2:
+            box("pblk", (0.06, 0.15, 0.05), (-0.58 + i * 0.145, -0.53, 1.01), blk, 0.005, r)
+    for sx in (-0.7, 0.7):
+        box("pleg", (0.12, 0.12, 0.85), (sx, -0.25, 0.42), blk, 0.02, r)
+    box("pleg3", (0.12, 0.12, 0.85), (0, 0.5, 0.42), blk, 0.02, r)
+    return r
+
+
+def fall(o, f_start, f_hit, top, ground):
+    o.location = top
+    o.keyframe_insert("location", frame=f_start)
+    o.location = ground
+    o.keyframe_insert("location", frame=f_hit)
+    interp(o, "LINEAR", "location")
+
+
+def party_hat(c, color="#f06595"):
+    r = empty(c.name + "_phat", (0.08, 0, 0.98), c.neck)
+    h = prim("cone", c.name + "_phatc", (0, 0, 0.16), (0.2, 0.2, 0.32), mat(hexc(color), 0.5), r, vertices=16)
+    prim("ico", c.name + "_pbob", (0, 0, 0.5), (0.07,) * 3, mat(hexc("#ffd43b"), 0.5), r, subdivisions=1)
+    r.rotation_euler = (0, R(14), 0)
+    return r
+
+
+def juice_box(parent=None, loc=(0, 0, 0)):
+    r = empty("juice", loc, parent)
+    box("jb", (0.2, 0.14, 0.3), (0, 0, 0), mat(hexc("#ff922b"), 0.5), 0.02, r)
+    box("jl", (0.21, 0.15, 0.1), (0, 0, 0.02), mat(hexc("#51cf66"), 0.5), 0.0, r)
+    box("straw", (0.03, 0.03, 0.3), (0.05, 0, 0.27), mat(hexc("#ffffff"), 0.5), 0.0, r).rotation_euler = (0, R(-20), 0)
+    return r
+
+
+def snack_bag(parent=None, loc=(0, 0, 0)):
+    r = empty("snack", loc, parent)
+    box("sb", (0.34, 0.12, 0.45), (0, 0, 0), mat(hexc("#e03131"), 0.35), 0.06, r)
+    box("sbl", (0.2, 0.13, 0.15), (0, 0, 0.02), mat(hexc("#ffd43b"), 0.4), 0.02, r)
+    return r
+
+
+def little_bird(loc, color="#4dabf7", parent=None):
+    r = empty("lbird", loc, parent)
+    bm = mat(hexc(color), 0.5)
+    prim("sphere", "lbb", (0, 0, 0.1), (0.13, 0.17, 0.12), bm, r, segments=12, ring_count=8)
+    prim("sphere", "lbh", (0, -0.13, 0.22), (0.09,) * 3, bm, r, segments=12, ring_count=8)
+    beak = empty("beak", (0, -0.21, 0.22), r)
+    box("bk1", (0.05, 0.08, 0.025), (0, -0.03, 0.012), mat(hexc("#ff922b"), 0.5), 0.005, beak)
+    lo = box("bk2", (0.05, 0.08, 0.025), (0, -0.03, -0.012), mat(hexc("#ff922b"), 0.5), 0.005, beak)
+    for sx in (-0.045, 0.045):
+        prim("sphere", "lbe", (sx, -0.2, 0.25), (0.018,) * 3, mat(hexc("#111111"), 0.3), r, segments=8, ring_count=6)
+    wings = []
+    for sx in (-1, 1):
+        w = empty("lbw", (sx * 0.12, 0, 0.12), r)
+        box("lbwm", (0.04, 0.16, 0.09), (sx * 0.02, 0, 0), bm, 0.01, w)
+        wings.append(w)
+    box("lbt", (0.06, 0.12, 0.03), (0, 0.18, 0.12), bm, 0.01, r).rotation_euler = (R(-25), 0, 0)
+    return r, beak, wings
+
+
+def sing(beak, f0, f1, step=4):
+    for f in range(f0, f1, step):
+        beak.scale = (1, 1, 1.0 if (f // step) % 2 else 2.6)
+        beak.keyframe_insert("scale", frame=f)
+
+
+def notes(origin, f0, f1, cam, every=7, seed=2):
+    import random as _r
+    rnd = _r.Random(seed)
+    m = mat(hexc("#212529"), 0.4, emit=0.3)
+    for f in range(f0, f1, every):
+        r = empty("note", origin)
+        r.rotation_euler = (0, 0, face_to(origin, cam))
+        prim("sphere", "nh", (0, 0, 0), (0.06, 0.045, 0.05), m, r, segments=10, ring_count=6)
+        box("ns", (0.015, 0.015, 0.18), (0.05, 0, 0.09), m, 0, r)
+        box("nf", (0.07, 0.015, 0.02), (0.08, 0, 0.17), m, 0, r).rotation_euler = (0, R(-20), 0)
+        r.keyframe_insert("location", frame=f)
+        r.location = (origin[0] + rnd.uniform(-0.3, 0.3), origin[1], origin[2] + 0.7)
+        r.keyframe_insert("location", frame=f + 16)
+        vis(r, f, f + 16)
+
+
+def dizzy_stars(c, f0, f1, n=4, color="#ffd43b", radius=0.42, z=0.95):
+    """Little stars circling above a character's head."""
+    ring = empty(c.name + "_dizzy", (0, 0, z), c.neck)
+    m = mat(hexc(color), 0.3, emit=3.0)
+    for i in range(n):
+        a = i / n * 6.283
+        st = empty("dstar", (math.cos(a) * radius, math.sin(a) * radius, 0), ring)
+        box("ds1", (0.14, 0.04, 0.04), (0, 0, 0), m, 0.01, st).rotation_euler = (0, 0, R(45))
+        box("ds2", (0.14, 0.04, 0.04), (0, 0, 0), m, 0.01, st).rotation_euler = (0, 0, R(-45))
+        box("ds3", (0.04, 0.04, 0.14), (0, 0, 0), m, 0.01, st)
+    vis(ring, f0, None)
+    spin(ring, f0, f1 + 5, axis=2, speed=14)
+    return ring
+
+
+def leaves_on(c, n=9, seed=4):
+    import random as _r
+    rnd = _r.Random(seed)
+    lm = mat(hexc("#2f9e44"), 0.7)
+    for i in range(n):
+        lf = box("leafy", (0.18, 0.04, 0.1), (0, 0, 0), lm, 0.02, c.neck if i < 6 else c.hip)
+        lf.location = (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), 0.85 + rnd.uniform(0, 0.1)) if i < 6 else \
+            (rnd.choice((-0.45, 0.45)), rnd.uniform(-0.2, 0.2), 0.9)
+        lf.rotation_euler = (rnd.uniform(0, 1), rnd.uniform(0, 1), rnd.uniform(0, 3))
+
+
+def swim_ring(c, f_on, color="#ffd43b"):
+    r = prim("torus", c.name + "_ring", (0, 0, 0.35), (0.62, 0.48, 0.6), mat(hexc(color), 0.35), c.hip,
+             major_radius=1.0, minor_radius=0.28)
+    r.scale = (0.01,) * 3
+    r.keyframe_insert("scale", frame=max(1, f_on - 1))
+    r.scale = (0.66, 0.5, 0.62)
+    r.keyframe_insert("scale", frame=f_on + 4)
+    return r
+
+
+def pony_bling(pn):
+    blk = mat(hexc("#111111"), 0.15)
+    for sx in (-0.27, 0.27):
+        box("psg", (0.05, 0.24, 0.14), (sx, -0.6, 0.97), blk, 0.02, pn.neck)
+    box("psgb", (0.6, 0.05, 0.05), (0, -0.74, 1.03), blk, 0.01, pn.neck)
+    gold = mat(hexc("#fab005"), 0.25, metal=0.7)
+    ch = prim("torus", "pchain", (0, -0.05, 0.3), (0.34, 0.34, 0.34), gold, pn.neck, rot=(R(60), 0, 0),
+              major_radius=1.0, minor_radius=0.1)
+    text("$", (0, -0.42, 0.05), 0.22, gold, parent=pn.neck, extrude=0.02, rot=(R(90), 0, 0))

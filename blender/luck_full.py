@@ -174,9 +174,23 @@ def u02(C):
         g.key(f + 4, hipz=0.0)
     b = U.bus(-26, -1.75, rot=math.pi)
     U.drive(b, 1, C.n + 2, (-23.0, -1.75, 0), (-40.0, -1.75, 0))
+    # background gag: a man slips on a banana peel ON PURPOSE and gets paid too
+    fs = max(10, fh - 4)
+    m = P.char("slipper", (-6.4, -5.5, Z), 90, P.CROWD[5], face="happy")
+    m.walk(1, fs, (-6.4, -5.5), (-4.0, -5.5), step=6, swing=30, rot=90)
+    K.box("peel", (0.32, 0.18, 0.05), (-3.7, -5.5, Z + 0.03), K.mat(K.hexc("#ffd43b"), 0.5), 0.03)
+    m.root.keyframe_insert("rotation_euler", frame=fs)
+    m.root.rotation_euler = (R(-85), 0, R(90))
+    m.root.keyframe_insert("rotation_euler", frame=fs + 5)
+    m.key(fs, z=Z)
+    m.key(fs + 3, z=Z + 0.7)
+    m.key(fs + 6, z=Z + 0.2)
+    m.key(fs + 3, legL=-80, legR=-80, armL=150, armR=150)
+    m.face_seq([(0, "happy"), (fs + 6, "wink")])
     cam = (3.6, -1.2, 2.1)
     K.camera(1, C.n, cam, (3.3, -1.5, 2.1), (0, -4.6, 1.9), (-0.2, -4.6, 1.95), lens=26)
     U.cash_pop("+$100", (0.2, -4.6, Z + 3.1), fh, cam, size=0.55)
+    U.cash_pop("+$50", (-4.3, -5.5, Z + 1.9), fs + 6, cam, size=0.4)
 
 
 def u03(C):
@@ -188,10 +202,15 @@ def u03(C):
     U.dark_cloud(0, -4.8, Z + 4.4, 0.55, seed=2)
     U.rain((0, -4.8, 0), 1, C.n, area=(0.9, 0.45), top=Z + 4.0, bottom=Z + 0.05, n=46)
     U.puddle(0, -4.8, 1.6, 0.9)
-    walkers([(P.CROWD[0], (-7, -5.4), (-3.5, -5.4), "smile"), (P.CROWD[5], (6.5, -5.3), (3.0, -5.3), "smile")], C.n)
+    # gag: a guy keeps jumping, trying to get under HER rain cloud
+    j = P.char("jumper", (1.35, -5.0, Z), 205, P.CROWD[2], face="determined")
+    for f in range(1, C.n + 1, 10):
+        j.key(f, hipz=0.0, armL=10, armR=10, armLz=-10, armRz=-10)
+        j.key(f + 5, hipz=0.65, armL=170, armR=170, armLz=-15, armRz=-15)
+    walkers([(P.CROWD[0], (-7, -5.4), (-3.5, -5.4), "smile")], C.n)
     cam = (4.4, 2.6, 3.4)
     K.camera(1, C.n, cam, (3.8, 1.8, 3.2), (0, -4.8, 2.2), lens=22)
-    U.cash_pop("+$500", (1.5, -4.8, Z + 3.4), C.w("Five"), cam, size=0.6)
+    U.cash_pop("+$500", (-1.2, -4.8, Z + 3.4), C.w("Five"), cam, size=0.6)
 
 
 def u04(C):
@@ -209,18 +228,36 @@ def u04(C):
     Q.smoke((0, -9.5, 0.8), ff + 6, ff + 40, n=14, color="#ced4da", spread=3.0, rise=2.4, seed=4)
     P.debris((0, -9.0, 1.0), ff + 8, n=24, color="#ffd8a8")
     fm = C.w("million")
-    fam = []
-    for i, (x, sp, sc, fc) in enumerate(((-1.4, P.CROWD[0], 1.0, "shock"), (0.0, P.CROWD[4], 0.75, "shock"), (1.4, P.WIFE, 1.0, "shock"))):
+    fp = C.w("party")
+    for i, (x, sp, sc, fc, hc) in enumerate(((-1.4, P.CROWD[0], 1.0, "shock", "#f06595"), (0.0, P.CROWD[4], 0.75, "shock", "#4dabf7"),
+                                              (1.4, P.WIFE, 1.0, "shock", "#51cf66"))):
         c = P.char(f"fam{i}", (x, -5.2, Z), 180, sp, face=fc, scale=sc)
         c.idle(1, ff, amp=3)
         c.face_seq([(0, fc), (fm, "happy")])
-        for f in range(fm, C.n + 1, 10):
+        for f in range(fm, fp - 4, 10):
             c.key(f, hipz=0.25, armL=165, armR=165, armLz=-20, armRz=-20)
             c.key(f + 5, hipz=0.0, armL=140, armR=140, armLz=-15, armRz=-15)
-        fam.append(c)
+        # the party in the rubble: jump onto the flattened house at the cut
+        c.key(fp - 1, y=-5.2, z=Z)
+        c.key(fp, y=-8.7 + (i % 2) * 0.4, z=0.62)
+        U.interp(c.root, "CONSTANT", "location")
+        c.dance(fp, C.n + 2, style=i % 2, beat=10)
+        K.vis(U.party_hat(c, hc), fp, None)
+    before = set(bpy.data.objects.keys())
+    Q.confetti((0, -8.6, 0.6), fp, C.n, n=70, area=3.0, top=5.5, seed=6)
+    for nm in set(bpy.data.objects.keys()) - before:
+        K.vis(bpy.data.objects[nm], fp, None)
+    dl = K.point_light((0, -6.5, 4.0), "#ff6bd6", 0, 1.0)
+    for f in range(fp, C.n + 1, 5):
+        dl.data.energy = 600 if (f // 5) % 2 else 150
+        dl.data.color = K.hexc("#ff6bd6") if (f // 10) % 2 else K.hexc("#6bd6ff")
+        dl.data.keyframe_insert("energy", frame=f)
+        dl.data.keyframe_insert("color", frame=f)
     cam = (5.4, 1.8, 4.2)
-    K.camera(1, C.n, cam, (4.8, 1.0, 3.9), (0, -7.0, 2.4), lens=20)
-    U.cash_pop("+$1,000,000", (0.3, -4.6, Z + 3.7), fm, cam, size=0.85)
+    c1 = K.camera(1, fp, cam, (4.8, 1.0, 3.9), (0, -7.0, 2.4), lens=20)
+    c2 = K.camera(fp, C.n, (2.0, -3.6, 2.9), (1.7, -4.0, 2.8), (0, -8.6, 2.2), (0, -8.8, 2.3), lens=24)
+    cams((1, c1), (fp, c2))
+    U.cash_pop("+$1,000,000", (0.3, -4.6, Z + 3.7), fm, cam, size=0.85, f_end=fp)
 
 
 def u05(C):
@@ -287,11 +324,23 @@ def u08(C):
     glow_hair(nb, "#ffe066", 5.0)
     K.point_light((BALC[0], BALC[1] + 0.6, BALC[2] + 3.2), "#ffe066", 260, 0.6)
     U.sparkles((BALC[0], BALC[1] + 0.2, BALC[2] + 2.9), 1, C.n, n=10, area=(0.7, 0.3, 0.5), color="#fff3a0")
-    nb.idle(1, C.n, amp=2)
+    fr = C.w("reading")
+    nb.idle(1, fr - 1, amp=2)
     nb.key(1, headtilt=-6)
+    nb.key(fr, armL=-72, armR=-72, armLz=16, armRz=16, headx=22, headtilt=0)
     fz = face_z(BALC[2])
-    K.camera(1, C.n, (BALC[0] + 0.5, BALC[1] + 3.0, fz + 0.2), (BALC[0] + 0.4, BALC[1] + 2.6, fz + 0.15),
-             (BALC[0], BALC[1] + 0.2, fz + 0.05), lens=35, dof=2.8)
+    bk = K.empty("book", (BALC[0], BALC[1] + 0.95, fz - 0.62))
+    cm = K.mat(K.hexc("#c92a2a"), 0.5)
+    pm = K.mat(K.hexc("#fff9db"), 0.6, emit=0.4)
+    for sx in (-1, 1):
+        K.box("cover", (0.36, 0.03, 0.5), (sx * 0.17, 0, 0), cm, 0.01, bk).rotation_euler = (0, 0, R(-sx * 20))
+        K.box("page", (0.33, 0.03, 0.46), (sx * 0.16, -0.025, 0), pm, 0.005, bk).rotation_euler = (0, 0, R(-sx * 20))
+    K.vis(bk, fr, None)
+    c1 = K.camera(1, fr, (BALC[0] + 0.5, BALC[1] + 3.0, fz + 0.2), (BALC[0] + 0.4, BALC[1] + 2.6, fz + 0.15),
+                  (BALC[0], BALC[1] + 0.2, fz + 0.05), lens=35, dof=2.8)
+    c2 = K.camera(fr, C.n, (BALC[0] + 0.9, BALC[1] + 3.5, fz + 0.05), (BALC[0] + 0.8, BALC[1] + 3.2, fz),
+                  (BALC[0], BALC[1] + 0.5, fz - 0.3), lens=32, dof=3.5)
+    cams((1, c1), (fr, c2))
 
 
 def pool_scene(n, heli_f=None, wet=False):
@@ -340,17 +389,32 @@ def u10(C):
 
 def u11(C):
     rm = pool_scene(C.n, wet=True)
-    rm.face_seq([(0, "happy")])
+    fb = C.w("bought")
+    fc = C.w("case")
+    rm.face_seq([(0, "happy"), (fc, "wink")])
     rm.key(1, armL=150, armR=150, armLz=-20, armRz=-20)
+    rm.key(fb, armL=150, armR=150, armLz=-20, armRz=-20)
+    rm.key(fc + 2, armL=-10, armR=-10, armLz=-12, armRz=-12)
+    U.swim_ring(rm, fc)
     h, rot_, tr = U.helicopter((POOL[0] - 0.5, POOL[1], -0.9), rot=R(20))
     h.rotation_euler = (R(8), R(-14), R(20))
+    h2, r2, t2 = U.helicopter((POOL[0] - 2.5, POOL[1] + 0.5, 15.0), rot=R(-30), color="#fab005")
+    U.spin(r2, 1, C.n + 2, speed=40)
+    U.spin(t2, 1, C.n + 2, axis=1, speed=60)
+    h2.keyframe_insert("location", frame=fb)
+    h2.location = (POOL[0] - 2.5, POOL[1] + 0.5, 6.0)
+    h2.keyframe_insert("location", frame=fb + 34)
     P.money_rain((POOL[0] + 4.7, POOL[1] + 0.6, 0.2), 1, C.n, n=36, area=1.6, top=3.4, seed=3)
     root = rm.root.location
     d = (math.sin(R(200)), -math.cos(R(200)))
     fz = face_z(0.16)
     cam = (root.x + d[0] * 2.3 + 0.3, root.y + d[1] * 2.3, fz + 0.1)
-    K.camera(1, C.n, cam, (cam[0] + 0.1, cam[1] - 0.2, cam[2]), (root.x, root.y, fz - 0.15), lens=32, dof=2.8)
-    U.cash_pop("+$50,000,000", (root.x + 0.1, root.y + 0.25, fz + 0.62), 2, cam, size=0.13, rise=0.05)
+    c1 = K.camera(1, fb, cam, (cam[0] + 0.1, cam[1] - 0.2, cam[2]), (root.x, root.y, fz - 0.15), lens=32, dof=2.8)
+    c2 = K.camera(fb, fc, (23.0, 3.5, 2.6), (22.4, 3.0, 2.7), (14.0, -6.0, 3.6), (14.0, -6.0, 3.9), lens=22)
+    cam3 = (root.x + d[0] * 3.0 + 0.3, root.y + d[1] * 3.0, fz - 0.3)
+    c3 = K.camera(fc, C.n, cam3, (cam3[0], cam3[1] + 0.2, cam3[2]), (root.x, root.y, fz - 0.6), lens=30, dof=3.0)
+    cams((1, c1), (fb, c2), (fc, c3))
+    U.cash_pop("+$50,000,000", (root.x + 0.1, root.y + 0.25, fz + 0.62), 2, cam, size=0.13, rise=0.05, f_end=fb)
 
 
 def ruby_street(seed=8, house=True):
@@ -373,22 +437,33 @@ def u13(C):
     r.key(1, headx=10, armL=0, armR=0, armLz=4, armRz=4)
     r.idle(1, C.n, amp=1)
     fz = face_z(Z)
-    K.camera(1, C.n, (0.35, -3.0, fz + 0.05), (0.3, -3.25, fz + 0.03), (0, -5.0, fz - 0.05), lens=40, dof=2.8)
+    c = K.camera(1, 5, (0.45, -1.6, fz + 0.1), (0.35, -3.0, fz + 0.05), (0, -5.0, fz - 0.05), lens=40, dof=2.8)
+    c.location = (0.3, -3.25, fz + 0.03)
+    c.keyframe_insert("location", frame=C.n)
 
 
 def u14(C):
     ruby_street()
     r = ruby((0, -5.0, Z), 180, face="sly")
+    fu = C.w("unlucky")
+    fo = C.w("once")
     r.key(1, armL=0, armR=0, armLz=-35, armRz=-35, headtilt=-8)
-    r.key(C.n, armL=0, armR=0, armLz=-45, armRz=-45, headtilt=8)
+    r.key(fo, armL=0, armR=0, armLz=-55, armRz=-55, headtilt=10, hipz=0.04)
     U.sparkles((0, -5.0, Z + 1.7), 1, C.n, n=18, area=(1.5, 0.6, 1.2))
     for k in range(3):
         P.bird(-4 + k * 1.5, -6.5 - k, 4.0 + k * 0.5, 1, C.n, dx=6, seed=k)
-    cl = K.mat(K.hexc("#2f9e44"), 0.6)
-    rnd = random.Random(2)
-    for i in range(8):
-        K.prim("ico", "clover", (rnd.uniform(-2, 2), rnd.uniform(-6, -4.2), Z + 0.05), (0.12, 0.12, 0.03), cl, subdivisions=1)
-    K.camera(1, C.n, (0.9, -1.8, 2.1), (0.7, -2.1, 2.1), (0, -5.0, 1.95), lens=28)
+    # gag: a piano falls from the sky... and misses her by an inch. She doesn't even look.
+    pn = U.piano((0.95, -6.6, 18.0), rot=R(15))
+    U.fall(pn, max(1, fu - 7), fu, (0.95, -6.6, 18.0), (0.95, -6.6, Z))
+    pn.keyframe_insert("scale", frame=fu)
+    pn.scale = (1.12, 1.12, 0.8)
+    pn.keyframe_insert("scale", frame=fu + 2)
+    pn.scale = (1.0, 1.0, 1.0)
+    pn.keyframe_insert("scale", frame=fu + 6)
+    Q.smoke((0.95, -6.6, 0.4), fu, fu + 30, n=8, color="#ced4da", spread=1.2, rise=1.5, seed=2)
+    P.debris((0.95, -6.6, 0.6), fu, n=16, color="#15161a")
+    cam = K.camera(1, C.n, (0.9, -1.8, 2.1), (0.7, -2.1, 2.1), (0.2, -5.0, 1.95), lens=28)
+    K.shake(cam, fu, fu + 8, 0.06)
 
 
 def u15(C):
@@ -451,7 +526,15 @@ def u18(C):
     r = ruby((0, 0, 0), 0, face="sad")
     r.root.parent = lm
     r.root.location = (-0.6, 0, 0.15)
+    fs = C.w("snacks")
     r.key(1, headtilt=6, armL=0, armR=0, armLz=4, armRz=4)
+    r.key(fs, armR=0, armRz=4)
+    r.key(fs + 5, armR=-132, armRz=-30)
+    jb = U.juice_box(r.arms[1], (0.0, -0.14, -0.78))
+    K.vis(jb, fs + 3, None)
+    sb = U.snack_bag(lm, (-0.6 - 0.62, -0.25, 1.95))
+    sb.rotation_euler = (0, 0, math.pi)
+    K.vis(sb, fs, None)
     fz = 0.15 + 2.15
     rx0, rx1 = 10.0 + 0.6, x1 + 0.6
     cam0 = (rx0 + 0.35, -1.75 + 2.4, fz + 0.15)
@@ -502,9 +585,26 @@ def u21(C):
     r.key(1, headtilt=-8)
     r.key(C.n, headtilt=8)
     fz = face_z(0.04)
+    fb = C.w("bird")
     cam = (0.3, 1.2, fz - 0.2)
     K.camera(1, C.n, cam, (0.25, 1.0, fz - 0.2), (0, -1.0, fz + 0.1), lens=36, dof=3.0)
-    U.cash_pop("$0", (0.0, -0.85, fz + 0.62), 3, cam, size=0.22, color="#fa5252", rise=0.06)
+    U.cash_pop("$0", (0.0, -0.85, fz + 0.62), 3, cam, size=0.22, color="#fa5252", rise=0.06, f_end=fb - 2)
+    # gag: a little bird lands on her head and sings her a song (she is not impressed)
+    bd, beak, wings = U.little_bird((-2.6, -0.6, fz + 1.7), color="#4dabf7")
+    bd.rotation_euler = (0, 0, math.pi)
+    land = (0.05, -1.0, fz + 0.5)
+    bd.keyframe_insert("location", frame=max(1, fb - 9))
+    bd.location = land
+    bd.keyframe_insert("location", frame=fb)
+    for f in range(max(1, fb - 9), fb + 2, 2):
+        for k, w in enumerate(wings):
+            w.rotation_euler = (0, R((60 if (f // 2) % 2 else -20) * (1 if k else -1)), 0)
+            w.keyframe_insert("rotation_euler", frame=f)
+    for k, w in enumerate(wings):
+        w.rotation_euler = (0, 0, 0)
+        w.keyframe_insert("rotation_euler", frame=fb + 3)
+    U.sing(beak, fb + 3, C.n)
+    U.notes((0.05, -1.25, fz + 0.75), fb + 4, C.n, cam)
 
 
 def shop_people(face_r="happy"):
@@ -547,7 +647,7 @@ def u24(C):
     r.root.rotation_euler = (0, 0, 0)
     fp = 4
     r.key(1, armR=0, armRz=4, headx=0)
-    r.key(fp + 4, armR=-158, armRz=48, headx=16)
+    r.key(fp + 4, armR=-158, armRz=-38, headx=16)
     P.money_stack(0.4, 0.55, n=5, z=1.22)
     sk.dance(1, C.n, style=0, beat=12)
     sk.root.rotation_euler = (0, 0, 0)
@@ -604,6 +704,7 @@ def u26(C):
 def u27(C):
     ruby_street(seed=13)
     pn = U.Pony("pony", (-9.0, -1.4, 0), rot=R(90), color="#f4a261", mane="#e64980")
+    U.pony_bling(pn)
     pn.trot(1, C.n + 2, step=5)
     U.drive(pn.root, 1, C.n + 2, (-9.0, -1.4, 0), (5.0, -1.4, 0))
     fr = P.char("friend", (0, 0, 0), 0, U.FRIEND, face="happy")
@@ -614,7 +715,13 @@ def u27(C):
     r = ruby((2.4, -4.8, Z), 180, face="shock")
     r.key(1, head=-60)
     r.key(C.n, head=40)
-    K.camera(1, C.n, (-1.5, 7.0, 3.0), (-1.0, 6.6, 3.0), (-5.0, -2.4, 1.7), (3.0, -2.6, 1.7), lens=22)
+    fq = C.w("richer")
+    px = lambda f: -9.0 + 14.0 * (f - 1) / (C.n + 1)
+    c1 = K.camera(1, fq, (-1.5, 7.0, 3.0), (-1.0, 6.6, 3.0), (-5.0, -2.4, 1.7), (1.0, -2.6, 1.7), lens=22)
+    c2 = K.camera(fq, C.n, (px(fq) + 2.7, 1.0, 2.35), (px(C.n) + 2.7, 1.0, 2.35), (px(fq) + 1.15, -1.4, 2.05),
+                  (px(C.n) + 1.15, -1.4, 2.05), lens=30, dof=3.0)
+    lin(c2)
+    cams((1, c1), (fq, c2))
 
 
 def u28(C):
@@ -652,11 +759,16 @@ def u29(C):
 def u30(C):
     U.office_interior()
     ck = P.char("clerk", (0.9, 1.5, 0), -20, U.CLERK, face="happy")
-    for f in range(1, C.n + 1, 4):
+    fn = C.w("Next")
+    for f in range(1, fn, 4):
         s = 1 if (f // 4) % 2 else -1
         ck.key(f, headtilt=9 * s, hipz=0.04 if s > 0 else 0, armL=-80 + 6 * s, armR=-30, armLz=30, armRz=10, headx=-8)
+    ck.key(fn, armR=-85, armRz=-62, armL=-20, armLz=10, headtilt=0, headx=0, hipz=0)
+    ck.face_seq([(0, "happy"), (fn, "sly")])
     fz = face_z(0)
-    K.camera(1, C.n, (-1.25, -1.15, 2.05), (-1.15, -0.95, 2.05), (-0.2, 1.1, fz - 0.3), lens=27, dof=5.0)
+    cam = (-1.25, -1.15, 2.05)
+    K.camera(1, C.n, cam, (-1.15, -0.95, 2.05), (-0.2, 1.1, fz - 0.3), lens=27, dof=5.0)
+    U.cash_pop("REJECTED", (-0.5, 0.1, 2.3), fn, cam, size=0.16, color="#e03131", rise=0.02)
 
 
 def u31(C):
@@ -743,10 +855,18 @@ def u35(C):
         mc.key(f + 2, armR=-40, armL=-90, armLz=20, hipz=0.05)
         f += 4
     mc.key(ff, armR=160, armRz=-10, armL=0, hipz=0.0)
-    mc.face_seq([(0, "determined"), (ff, "happy")])
+    mc.face_seq([(0, "determined"), (ff, "happy"), (C.w("Why"), "smile")])
+    U.leaves_on(mc)
+    fw = C.w("Why")
+    mc.key(fw - 1, armR=160, armRz=-10, armL=0, armLz=4, headtilt=0)
+    mc.key(fw, rot=57)
+    mc.key(fw + 4, armL=0, armR=0, armLz=-62, armRz=-62, headtilt=12)
     sp = K.empty("spd", (5.6, -2.6, 1.4))
     Q.speed_lines(sp, fj + 12, ff, n=8, seed=2)
-    K.camera(1, C.n, (12.0, -3.2, 2.9), (11.4, -3.3, 2.8), (5.2, -3.4, 1.5), lens=22)
+    fw = C.w("Why")
+    c1 = K.camera(1, fw, (12.0, -3.2, 2.9), (11.4, -3.3, 2.8), (5.2, -3.4, 1.5), lens=22)
+    c2 = K.camera(fw, C.n, (7.9, -4.3, 2.3), (7.7, -4.15, 2.3), (5.6, -2.6, 2.05), lens=32, dof=3.0)
+    cams((1, c1), (fw, c2))
 
 
 def u36(C):
@@ -798,7 +918,10 @@ def u39(C):
     U.phone((-1.6, -0.78, 1.55), rot=0.0, tex="phone_msg.png", s=1.0, tilt=-6)
     K.point_light((-1.6, -0.9, 1.9), "#7cc4ff", 160, 0.3)
     fz = face_z(0.22, -0.27)
-    K.camera(1, C.n, (-1.25, -1.9, fz + 0.1), (-1.3, -1.6, fz + 0.08), (-1.6, 0.0, fz), lens=34, dof=3.0)
+    c = K.camera(1, 4, (-1.15, -2.8, fz + 0.15), (-1.25, -1.9, fz + 0.1), (-1.6, 0.0, fz), lens=34, dof=3.0)
+    c.location = (-1.3, -1.6, fz + 0.08)
+    c.keyframe_insert("location", frame=C.n)
+    K.shake(c, 4, 12, 0.03)
 
 
 def u40(C):
@@ -849,6 +972,7 @@ def u42(C):
         r.key(f, armL=50 * s, armR=-50 * s, legL=-45 * s, legR=45 * s)
     r.key(ft, y=-9.0, z=step_z(-9.0), legL=-10, legR=30)
     r.face_seq([(0, "happy"), (ft, "shock")])
+    U.dizzy_stars(r, ft + 7, C.n)
     rt = r.root
     rt.rotation_euler = (0, 0, 0)
     rt.keyframe_insert("rotation_euler", frame=ft)
@@ -874,6 +998,7 @@ def ruby_on_steps(n):
 
 def u43(C):
     r, ph = ruby_on_steps(C.n)
+    U.dizzy_stars(r, 1, C.n)
     b, tg = U.phone_pose(ph, SEAM_FILL, SEAM_LENS)
     K.camera(1, C.n, (1.1, -4.6, 2.5), b, (-0.3, -9.2, 1.65), tg, lens=SEAM_LENS)
 
