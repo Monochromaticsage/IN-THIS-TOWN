@@ -84,6 +84,41 @@ def face(expr, opts=()):
         pts = [(200, 360), (222, 345), (244, 360), (266, 345), (288, 360), (310, 345)]
         d.line(pts, fill=INK, width=10)
         d.ellipse([400, 150, 430, 200], fill=(120, 190, 255, 230))  # sweat drop
+    elif expr == "deadpan":
+        brows(d, 168)
+        for cx, cy in (E, E2):
+            d.chord([cx - 30, cy - 46, cx + 30, cy + 46], 0, 180, fill=INK)
+            d.line([(cx - 42, cy), (cx + 42, cy)], fill=INK, width=12)
+        d.line([(220, 356), (292, 356)], fill=INK, width=14)
+    elif expr == "evil":
+        brows(d, 160, tilt=-20, gap=-4)
+        for cx, cy in (E, E2):
+            d.chord([cx - 30, cy - 46, cx + 30, cy + 46], 0, 180, fill=INK)
+            d.line([(cx - 40, cy), (cx + 40, cy)], fill=INK, width=12)
+        blush(d)
+        d.chord([170, 290, 342, 420], 0, 180, fill=INK)
+        d.rectangle([190, 356, 322, 376], fill=WHITE)
+        for x in range(212, 322, 26):
+            d.line([(x, 356), (x, 376)], fill=INK, width=4)
+    elif expr == "tongue":
+        brows(d, 140); oval_eye(d, *E); oval_eye(d, *E2); blush(d)
+        d.chord([196, 300, 316, 390], 0, 180, fill=INK)
+        d.chord([230, 330, 290, 430], 0, 180, fill=(240, 100, 120, 255))
+        d.line([(260, 350), (260, 410)], fill=(200, 70, 95, 255), width=5)
+    elif expr == "scream":
+        brows(d, 125, tilt=16)
+        for cx, cy in (E, E2):
+            d.ellipse([cx - 50, cy - 56, cx + 50, cy + 56], fill=WHITE, outline=INK, width=10)
+            d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=INK)
+        d.ellipse([206, 318, 306, 440], fill=INK)
+        d.ellipse([226, 390, 286, 432], fill=(240, 100, 120, 255))
+    elif expr == "puff":
+        brows(d, 150)
+        d.arc([E[0] - 40, E[1] - 20, E[0] + 40, E[1] + 30], 200, 340, fill=INK, width=14)
+        d.arc([E2[0] - 40, E2[1] - 20, E2[0] + 40, E2[1] + 30], 200, 340, fill=INK, width=14)
+        d.ellipse([70, 270, 190, 370], fill=(255, 120, 140, 160))
+        d.ellipse([322, 270, 442, 370], fill=(255, 120, 140, 160))
+        d.ellipse([238, 336, 274, 372], fill=INK)
     if "glasses" in opts:
         glasses(d)
     if "lipstick" in opts:
@@ -130,7 +165,7 @@ def dog_face(expr="happy"):
     return im
 
 
-EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous"]
+EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous", "deadpan", "evil", "tongue", "scream", "puff"]
 
 if __name__ == "__main__":
     out = sys.argv[1]
