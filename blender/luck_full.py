@@ -393,11 +393,11 @@ def u14(C):
 
 def u15(C):
     ruby_street(seed=10)
-    P.bus_stop(-1.0, -5.2, rot=math.pi)
+    P.bus_stop(-1.0, -5.8, rot=math.pi)
     b = U.bus(-2.0, -1.75, rot=math.pi)
     U.drive(b, 1, C.n + 2, (-2.5, -1.75, 0), (-22.0, -1.75, 0))
-    r = ruby((3.5, -4.8, Z), -90, face="shock")
-    r.run(1, C.n, (3.5, -4.8), (-3.5, -4.8))
+    r = ruby((3.5, -4.3, Z), -90, face="shock")
+    r.run(1, C.n, (3.5, -4.3), (-3.5, -4.3))
     r.key(1, rot=-90)
     for f in range(1, C.n, 5):
         r.key(f, armL=150, armLz=-10)
@@ -406,8 +406,8 @@ def u15(C):
 
 def u16(C):
     ruby_street(seed=10)
-    P.bus_stop(-1.0, -5.2, rot=math.pi)
-    RX = -1.9
+    P.bus_stop(-1.0, -5.8, rot=math.pi)
+    RX = 1.5
     r = ruby((RX, -4.8, Z), 200, face="happy")
     ff = C.w("Finally")
     fh = C.w("hundred")
@@ -426,8 +426,8 @@ def u16(C):
 
 def u17(C):
     ruby_street(seed=10)
-    P.bus_stop(-1.0, -5.2, rot=math.pi)
-    r = ruby((-0.4, -4.7, Z), 180, face="happy")
+    P.bus_stop(-1.0, -5.8, rot=math.pi)
+    r = ruby((-0.4, -4.3, Z), 180, face="happy")
     lm = U.limo(26.0, -1.75, rot=math.pi)
     stop = int(C.n * 0.6)
     lm.keyframe_insert("location", frame=1)
@@ -547,14 +547,14 @@ def u24(C):
     r.root.rotation_euler = (0, 0, 0)
     fp = 4
     r.key(1, armR=0, armRz=4, headx=0)
-    r.key(fp + 4, armR=-150, armRz=28, headx=14)
+    r.key(fp + 4, armR=-158, armRz=48, headx=16)
     P.money_stack(0.4, 0.55, n=5, z=1.22)
     sk.dance(1, C.n, style=0, beat=12)
     sk.root.rotation_euler = (0, 0, 0)
     sk.root.location = (1.0, 1.45, 0)
     cam = (0.4, -3.4, 2.0)
     K.camera(1, C.n, cam, (0.3, -3.1, 2.0), (-0.1, 0.2, 1.75), lens=28)
-    U.cash_pop("$0", (-0.9, -0.6, 3.0), C.w("count"), cam, size=0.4, color="#fa5252", rise=0.15)
+    U.cash_pop("$0", (-0.35, -0.6, 3.05), C.w("count"), cam, size=0.36, color="#fa5252", rise=0.1)
 
 
 def u25(C):
@@ -656,17 +656,17 @@ def u30(C):
         s = 1 if (f // 4) % 2 else -1
         ck.key(f, headtilt=9 * s, hipz=0.04 if s > 0 else 0, armL=-80 + 6 * s, armR=-30, armLz=30, armRz=10, headx=-8)
     fz = face_z(0)
-    K.camera(1, C.n, (-0.65, -1.35, 2.1), (-0.55, -1.15, 2.1), (0.35, 1.25, fz - 0.15), lens=30, dof=4.0)
+    K.camera(1, C.n, (-1.25, -1.15, 2.05), (-1.15, -0.95, 2.05), (-0.2, 1.1, fz - 0.3), lens=27, dof=5.0)
 
 
 def u31(C):
     ruby_street(seed=15)
-    P.bus_stop(-1.0, -5.2, rot=math.pi)
-    r = ruby((0.5, -4.8, Z), 180, face="determined")
+    P.bus_stop(-1.0, -5.8, rot=math.pi)
+    r = ruby((1.7, -4.6, Z), 180, face="determined")
     r.key(1, headx=4, armL=0, armR=0, armLz=-8, armRz=-8)
     r.key(C.n, headx=0)
     fz = face_z(Z)
-    K.camera(1, C.n, (0.75, -2.6, fz + 0.05), (0.7, -2.95, fz + 0.03), (0.5, -4.8, fz - 0.02), lens=42, dof=2.8)
+    K.camera(1, C.n, (1.95, -2.4, fz + 0.05), (1.9, -2.75, fz + 0.03), (1.7, -4.6, fz - 0.02), lens=42, dof=2.8)
 
 
 def old_bus_shake(b, f0, f1, base, amp=1.4):
@@ -713,7 +713,7 @@ def bus_stopped(n, smoking_until=None, ruby_face="happy", ruby_seq=None):
 def u33(C):
     b, r = bus_stopped(C.n)
     r.key(1, armR=0, armRz=4, armL=0)
-    K.camera(1, C.n, (9.5, -7.5, 2.5), (9.0, -7.0, 2.45), (3.2, -2.0, 1.8), lens=26)
+    K.camera(1, C.n, (8.8, -4.4, 2.4), (8.4, -4.2, 2.35), (3.4, -1.9, 1.9), lens=24)
 
 
 def u34(C):
@@ -746,7 +746,7 @@ def u35(C):
     mc.face_seq([(0, "determined"), (ff, "happy")])
     sp = K.empty("spd", (5.6, -2.6, 1.4))
     Q.speed_lines(sp, fj + 12, ff, n=8, seed=2)
-    K.camera(1, C.n, (11.5, -9.5, 3.4), (11.0, -9.0, 3.3), (4.0, -2.8, 1.6), lens=22)
+    K.camera(1, C.n, (12.0, -3.2, 2.9), (11.4, -3.3, 2.8), (5.2, -3.4, 1.5), lens=22)
 
 
 def u36(C):
@@ -755,7 +755,8 @@ def u36(C):
     Q.sit(r, 1, hipz=-0.27, legs=-65)
     r.key(1, headx=16, armL=-40, armR=-40, armLz=32, armRz=32)
     r.key(C.n, headx=20, armL=-42, armR=-42, armLz=32, armRz=32)
-    U.phone((-0.7, 0.6, 0.86), rot=R(15), tex="phone_zero.png", s=0.6, tilt=-90, glow=0.05)
+    U.phone((-0.55, 0.9, 0.93), rot=R(15), tex="phone_zero.png", s=0.6, tilt=-90, glow=0.05)
+    K.point_light((-1.2, -1.6, 2.4), "#b8c8ff", 160, 1.2)
     fz = face_z(0.22, -0.27)
     K.camera(1, C.n, (-0.9, -3.6, 2.15), (-1.35, -1.55, fz), (-1.6, 0.0, fz - 0.25), (-1.6, 0.0, fz - 0.05), lens=30, dof=4.0)
 
@@ -764,7 +765,7 @@ def u37(C):
     U.bedroom_night()
     r = ruby((-1.6, 0.05, 0.22), 0, face="sad")
     Q.sit(r, 1, hipz=-0.27, legs=-65)
-    ph = U.phone((-0.7, 0.6, 0.86), rot=R(15), tex="phone_msg.png", s=0.6, tilt=-90)
+    ph = U.phone((-0.55, 0.9, 0.93), rot=R(15), tex="phone_msg.png", s=0.6, tilt=-90)
     fb = C.w("buzzed")
     scr = ph["screen"]
     K.vis(scr, fb, None)
@@ -772,11 +773,11 @@ def u37(C):
                   rot=(R(90), 0, 0), size=2)
     K.vis(dark, None, fb)
     U.buzz(ph["root"], fb, C.n, amp=0.015)
-    gl = K.point_light((-0.7, 0.6, 1.3), "#7cc4ff", 0, 0.4)
+    gl = K.point_light((-0.55, 0.9, 1.35), "#7cc4ff", 0, 0.4)
     gl.data.keyframe_insert("energy", frame=fb - 1)
     gl.data.energy = 60
     gl.data.keyframe_insert("energy", frame=fb)
-    K.camera(1, C.n, (-0.75, -0.55, 1.75), (-0.75, -0.4, 1.65), (-0.72, 0.62, 0.88), lens=30, dof=3.0)
+    K.camera(1, C.n, (-0.3, -0.3, 1.75), (-0.32, -0.15, 1.65), (-0.55, 0.9, 0.95), lens=30, dof=3.0)
 
 
 def u38(C):
@@ -807,11 +808,11 @@ def u40(C):
     K.NIGHT = False
     U.money_fountain((-1.3, -10.0, 5.2), 1, C.n + 10, n=90, spread=7, height=7)
     U.money_fountain((0.0, -7.2, 1.2), 4, C.n + 10, n=50, spread=5, height=4, seed=7)
-    cam = (4.5, 5.5, 3.6)
+    cam = (2.6, -1.2, 2.6)
     K.point_light((0, -4.0, 6.0), "#ffe9a8", 1500, 2.0)
-    K.camera(1, C.n, cam, (4.0, 5.0, 3.8), (0, -9.0, 4.5), (0, -9.0, 5.0), lens=20)
+    K.camera(1, C.n, cam, (2.3, -1.6, 2.7), (-0.4, -9.0, 4.6), (-0.4, -9.0, 5.2), lens=20)
     K.shake(bpy.context.scene.camera, 1, C.n, 0.05)
-    U.cash_pop("+$1,000,000,000", (0, -8.0, 8.6), 3, cam, size=0.62, color="#fcc419", rise=0.3)
+    U.cash_pop("+$1,000,000,000", (-0.4, -6.5, 7.4), 3, cam, size=0.62, color="#fcc419", rise=0.2)
 
 
 def bank_set():
@@ -856,7 +857,7 @@ def u42(C):
     r.key(ft + 7, y=-9.2, z=step_z(-9.2) + 0.2, armL=150, armR=150, armLz=-20, armRz=-20, legL=10, legR=10)
     ph = U.phone((0, 0, 0), s=0.6)
     r.hold(ph["root"], "R")
-    K.camera(1, C.n, (5.5, -9.0, 2.0), (5.2, -9.2, 1.9), (0, -8.8, 1.3), (0, -9.4, 1.0), lens=26)
+    K.camera(1, C.n, (7.4, -9.0, 2.3), (7.2, -9.4, 2.2), (0, -9.0, 1.4), (0, -10.0, 1.0), lens=24)
     K.shake(bpy.context.scene.camera, ft + 7, ft + 14, 0.05)
 
 
