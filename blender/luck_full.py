@@ -146,12 +146,12 @@ def u01(C):
     g, ph = bus_guy_scene(C.n)
     a, tg = U.phone_pose(ph, SEAM_FILL, SEAM_LENS)
     m = 46
-    c = K.camera(1, m, a, (5.6, -3.0, 2.25), tg, (-0.6, -4.0, 1.7), lens=SEAM_LENS)
+    c = K.camera(1, m, a, (7.2, -2.4, 2.6), tg, (-0.8, -3.6, 1.9), lens=SEAM_LENS)
     U.interp(c, "BEZIER")
     tgt = c.constraints[0].target
-    tgt.location = (-1.0, -4.0, 1.7)
+    tgt.location = (-1.2, -3.6, 1.9)
     tgt.keyframe_insert("location", frame=C.n)
-    c.location = (5.3, -2.9, 2.2)
+    c.location = (7.0, -2.3, 2.55)
     c.keyframe_insert("location", frame=C.n)
     g.idle(m, C.n, amp=2)
 
