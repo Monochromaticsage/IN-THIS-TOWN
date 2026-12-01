@@ -119,6 +119,21 @@ def street(seed=4):
     K.neighborhood(day=True, seed=seed)
 
 
+def steam(loc, f0, f1, n=10, seed=3, rise=0.9):
+    rnd = random.Random(seed)
+    m = K.mat(K.hexc("#f1f3f5"), 0.9, emit=0.3)
+    for i in range(n):
+        st = f0 + int(i * (f1 - f0) / n)
+        p = K.prim("ico", "steam", loc, (0.03,) * 3, m, subdivisions=2)
+        p.keyframe_insert("location", frame=st)
+        p.keyframe_insert("scale", frame=st)
+        p.location = (loc[0] + rnd.uniform(-0.15, 0.15), loc[1] + rnd.uniform(-0.1, 0.1), loc[2] + rise)
+        p.scale = (0.13,) * 3
+        p.keyframe_insert("location", frame=st + 26)
+        p.keyframe_insert("scale", frame=st + 26)
+        K.vis(p, st, st + 27)
+
+
 def town(poster=True, seed=5):
     return S.town_square(seed=seed, poster=POSTER_TEX if poster else None)
 
@@ -231,7 +246,7 @@ def s04(C):
     r.key(fy, armR=-85, armRz=24, body=-35, head=-30, lean=10)
     r.key(fy + 6, armR=0, armRz=4, body=0, head=0, lean=0, headx=0)
     talk(r, C, moods=((0, "sad", "deadpan"), (fy, "sad", "deadpan")), f0=fy)
-    K.camera(1, C.n, (0.2, -2.3, 2.15), (0.3, -2.7, 2.1), (0.85, -5.4, 1.8), lens=30)
+    K.camera(1, C.n, (0.0, -1.9, 2.15), (0.1, -2.3, 2.1), (0.95, -5.4, 1.7), lens=26)
 
 
 STRONG_AT = (0.0, 1.2)
@@ -304,7 +319,7 @@ def s06(C):
     for x in (-0.2, 0.22):
         sh = H.sneaker((x, 0.4, 0.05), R(8 if x > 0 else -6))
         K.vis(sh, fo + 3, None)
-    Q.smoke((0.0, 0.45, 0.3), fb, C.n + 30, n=8, color="#dee2e6", spread=0.25, rise=1.6)
+    steam((0.0, 0.45, 0.25), fb, C.n + 30, n=8)
     obs = onlookers(4, face="happy")
     for i, c in enumerate(obs):
         c.key(1, armL=-130, armR=-130, armLz=-25, armRz=-25)
@@ -321,7 +336,8 @@ def s07(C):
     car.rotation_euler = (R(4), R(-3), R(12))
     for x in (-0.2, 0.22):
         H.sneaker((x, 0.4, 0.05), R(8 if x > 0 else -6))
-    Q.smoke((0.0, 0.45, 0.3), -40, C.n + 30, n=14, color="#dee2e6", spread=0.25, rise=1.6)
+    steam((-0.2, 0.42, 0.25), -30, C.n + 30, n=12, seed=4)
+    steam((0.22, 0.42, 0.25), -26, C.n + 30, n=12, seed=7)
     for i, c in enumerate(onlookers(2, face="shock")):
         pass
     K.camera(1, C.n, (0.75, -1.5, 0.75), (0.6, -1.15, 0.65), (0.0, 0.45, 0.3), (0.0, 0.45, 0.28), lens=32)
@@ -591,7 +607,7 @@ def s18(C):
                     minor_radius=0.035)
         keyscale(rg, [(fw - 1, 0.01), (fw + 3, 1.15), (fw + 6, 1.0)])
         K.vis(rg, fw, None)
-    c1 = K.camera(1, fc, (1.6, -1.4, 2.4), (1.7, -0.9, 2.4), (1.5, 3.6, 2.35), (1.6, 3.6, 2.35), lens=26)
+    c1 = K.camera(1, fc, (1.85, -1.5, 2.4), (1.95, -1.0, 2.4), (1.75, 3.6, 2.35), (1.85, 3.6, 2.35), lens=26)
     c2 = K.camera(fc, C.n, (2.5, -0.2, 2.25), (2.6, 0.8, 2.2), (2.8, 2.75, 2.1), lens=28)
     cams((1, c1), (fc, c2))
 
@@ -628,7 +644,7 @@ def s20(C):
     for f in range(1, C.n, 10):
         m.key(f, armR=-60 if (f // 10) % 2 else -30, armRz=10)
     m.key(1, armL=-150, armLz=-20)
-    t = K.text("INVENTOR OF THE YEAR", (-2.4, 4.3, 4.2), 0.3, K.mat(K.hexc("#e8590c"), 0.5), extrude=0.01)
+    t = K.text("INVENTOR OF THE YEAR", (-0.5, 4.3, 3.9), 0.26, K.mat(K.hexc("#e8590c"), 0.5), extrude=0.01)
     t.data.font = U.bold_font()
     K.camera(1, C.n, (0.6, -3.4, 2.1), (0.4, -2.8, 2.0), (-0.1, 1.0, 1.7), lens=28)
 
@@ -656,7 +672,7 @@ def s21(C):
     Q.smoke((0.6, 0.2, 0.2), fh + 32, C.n + 20, n=4, color="#ced4da", spread=0.15, rise=1.2)
     r = ruby((3.6, -1.2, 0), -60, face="shock")
     r.run(fw, fw + 16, (4.4, -2.6), (2.0, -0.4))
-    r.key(fw + 20, rot=-70, armL=-150, armR=-150, armLz=-22, armRz=-22)
+    r.key(fw + 22, rot=-30, armL=-150, armR=-150, armLz=-22, armRz=-22)
     keyscale(r.root, [(1, 0.001), (fw - 1, 0.001), (fw, 1.0)])
     cam = (3.9, -5.6, 2.8)
     S.bubble(HUSS, (-0.6, 0.4, 3.9), cam, fh, fh + 30, size=0.22, tail=1)
@@ -687,7 +703,7 @@ def s23(C):
     lying_ruby("sleep")
     blanket()
     H.walkie(None, (-1.35, 3.05, 0.7), s=1.0, rot=(0, 0, R(-20)), on=[(fu + 4, C.n + 10)])
-    K.camera(1, C.n, (-2.3, -0.9, 2.7), (-2.35, -0.4, 2.6), (-2.4, 2.8, 1.0), (-2.4, 2.9, 0.95), lens=28)
+    K.camera(1, C.n, (-2.9, 0.4, 3.5), (-2.85, 0.7, 3.35), (-2.65, 2.85, 1.1), (-2.65, 2.9, 1.05), lens=24)
 
 
 def sitting_ruby(face="shock", f=1):
@@ -708,7 +724,7 @@ def s24(C):
     c1cam = (-0.85, 1.25, 1.35)
     S.bubble(["RUBY? RUBY,", "CAN YOU HEAR ME?"], (-1.4, 2.95, 1.62), c1cam, 3, None, size=0.052, tail=1)
     c2cam = (-2.5, -1.1, 2.0)
-    S.bubble(["MOM?!"], (-2.65, 1.6, 2.95), c2cam, fm, None, size=0.16, tail=-1)
+    S.bubble(["MOM?!"], (-2.95, 1.6, 2.95), c2cam, fm, None, size=0.15, tail=-1)
     c1 = K.camera(1, fm, c1cam, (-0.95, 1.5, 1.33), (-1.4, 3.05, 1.28), lens=32)
     c2 = K.camera(fm, C.n, c2cam, (-2.6, -0.8, 2.0), (-3.3, 1.7, 1.75), lens=30)
     cams((1, c1), (fm, c2))
@@ -730,7 +746,7 @@ def s25(C):
     cam = (-2.6, -1.1, 2.2)
     for lines, fa, fb in ((["THE HUSSER", "ISN'T EVIL."], f1 - 2, f2 - 1), (["HE'S BUILDING", "A TEAM..."], f2, f3 - 1),
                           (["...AND HE NEEDS", "ONE MORE."], f3, None)):
-        S.bubble(lines, (-2.7, 1.7, 2.95), cam, fa, fb, size=0.095, tail=-1)
+        S.bubble(lines, (-2.85, 1.7, 2.95), cam, fa, fb, size=0.09, tail=-1)
     K.camera(1, C.n, cam, (-2.8, -0.7, 2.15), (-3.15, 1.7, 2.25), lens=30)
 
 
@@ -740,7 +756,7 @@ def s26(C):
     r.key(1, headtilt=-10)
     talk(r, C, moods=((0, "worried", "worried"),))
     cam = (-2.85, -0.45, 2.15)
-    S.bubble(["A TEAM", "FOR WHAT?"], (-3.95, 1.6, 2.85), cam, 2, None, size=0.075, tail=1)
+    S.bubble(["A TEAM", "FOR WHAT?"], (-3.6, 1.55, 3.0), cam, 2, None, size=0.07, tail=1)
     K.camera(1, C.n, cam, (-2.95, -0.2, 2.15), (-3.35, 1.8, 2.2), lens=32)
 
 
@@ -748,14 +764,14 @@ def team(f1=200, cheer_f=None, ruby_in=False, trophy_f=None):
     hs = H.husser("husser", (0.0, -0.6, 0), 0, s=1.55, bowling=True)
     ball = H.bowling_ball((0, 0, 0), hs.arms[1], "#9c36b5", 0.24)
     ball.location = (0, -0.1, -0.98)
-    mm = mom((-1.7, -1.4, 0), 10, face="happy", bowling=True)
-    st = P.char("strong", (-3.2, -1.8, 0), 15, H.STRONG, face="happy", scale=1.15)
+    mm = mom((-1.4, -1.4, 0), 10, face="happy", bowling=True)
+    st = P.char("strong", (-2.65, -1.8, 0), 15, H.STRONG, face="happy", scale=1.15)
     H.muscles(st)
     H.bowling_shirt(st)
-    su = P.char("sue", (1.7, -1.6, 0), -10, H.SUE, face="happy")
+    su = P.char("sue", (1.4, -1.6, 0), -10, H.SUE, face="happy")
     H.headband(su)
     H.bowling_shirt(su)
-    gu = P.char("gus", (3.2, -1.9, 0), -15, H.GUS, face="tongue")
+    gu = P.char("gus", (2.6, -1.9, 0), -15, H.GUS, face="tongue")
     H.headset(gu)
     H.bowling_shirt(gu)
     for f in range(1, f1 + 10, 6):
@@ -776,9 +792,9 @@ def s27(C):
         hs.key(f, armR=-40 if (f // 10) % 2 else -60)
     ball = H.bowling_ball((2.2, 1.0, 0.25), None, "#40c057", 0.22)
     keyloc(ball, [(1, (2.2, 1.0, 0.25)), (26, (2.2, 13.5, 0.25))])
-    cam = (0.4, -9.6, 3.0)
-    S.bubble(["BOWLING. WE'RE", "IN THE FINALS!"], (-1.3, -1.6, 4.0), cam, 2, None, size=0.16, tail=1)
-    K.camera(1, C.n, cam, (0.3, -8.8, 2.95), (0.0, -0.8, 3.1), (0.0, -0.8, 3.0), lens=26)
+    cam = (0.3, -11.0, 3.1)
+    S.bubble(["BOWLING. WE'RE", "IN THE FINALS!"], (-1.1, -1.6, 4.15), cam, 2, None, size=0.2, tail=1)
+    K.camera(1, C.n, cam, (0.25, -10.2, 3.05), (0.0, -0.8, 3.1), (0.0, -0.8, 3.0), lens=26)
 
 
 BRO_AT = (0.1, 0.55)
@@ -815,7 +831,7 @@ def s28(C):
     r.key(1, armL=-150, armR=-150, armLz=-22, armRz=-22)
     cam2 = (0.5, -2.6, 1.5)
     S.bubble(HUSS, (-0.3, 0.1, 1.95), cam2, fh, None, size=0.1, tail=1)
-    c1 = K.camera(1, fm, (2.4, -3.2, 2.3), (2.2, -2.9, 2.25), (-0.6, 1.0, 1.2), lens=24)
+    c1 = K.camera(1, fm, (2.4, -3.2, 2.3), (2.2, -2.9, 2.25), (-0.2, 1.0, 1.2), lens=24)
     c2 = K.camera(fm, C.n, cam2, (0.45, -2.2, 1.45), (-0.2, 0.7, 1.0), lens=30)
     cams((1, c1), (fm, c2))
 
@@ -827,7 +843,7 @@ def s29(C):
     bro_lift(b, 1, C.n + 10, mach)
     hs = H.husser("husser", (0.6, 2.1, 0), 0, s=1.6, eyes_on=C.w("glowing"))
     hs.key(1, armL=0, armR=0, armLz=6, armRz=6, lean=8)
-    K.camera(1, C.n, (1.0, -2.4, 1.6), (0.95, -2.1, 1.65), (0.45, 0.9, 2.2), lens=26)
+    K.camera(1, C.n, (0.9, -2.7, 1.7), (0.85, -2.4, 1.72), (0.25, 0.7, 1.75), lens=24)
 
 
 def s30(C):
@@ -857,7 +873,7 @@ def s30(C):
     b.key(fp + 4, legL=-20, legR=20, armL=-150, armR=-150, armLz=-20, armRz=-20)
     b.face_seq([(0, "shock"), (fb + 8, "sad")])
     cam = (2.4, -4.8, 2.6)
-    S.bubble(["TOO SMALL."], (-0.4, 1.4, 4.55), cam, ft, None, size=0.18, tail=1)
+    S.bubble(["TOO SMALL."], (-0.5, 1.4, 4.55), cam, ft, None, size=0.24, tail=1)
     K.camera(1, C.n, cam, (2.2, -4.4, 2.6), (0.2, 1.2, 2.6), lens=24)
 
 
@@ -884,9 +900,9 @@ def s32(C):
     r.key(10, armR=-40, armRz=0, armL=0, armLz=4, lean=0, head=0)
     r.key(24, head=25, headx=-5)
     hs = H.husser("husser2", (3.35, 1.05, 0), -30, s=1.6, eyes_on=6)
-    cam = (1.6, -2.3, 2.2)
-    S.bubble(["...OOPS."], (1.95, -0.5, 3.0), cam, 4, None, size=0.08, tail=1)
-    K.camera(1, C.n, cam, (1.75, -1.95, 2.2), (2.6, -0.4, 2.45), lens=30)
+    cam = (1.45, -2.6, 2.2)
+    S.bubble(["...OOPS."], (2.25, -0.5, 3.05), cam, 4, None, size=0.08, tail=1)
+    K.camera(1, C.n, cam, (1.6, -2.25, 2.2), (2.6, -0.4, 2.45), lens=30)
 
 
 def s33(C):
@@ -898,7 +914,8 @@ def s33(C):
         keyscale(c.root, [(1, 0.001), (fw - 1, 0.001), (fw, sc0)])
     r = ruby((0.0, -0.4, 0), 180, face="happy")
     H.bowling_shirt(r)
-    r.key(1, armR=-60, armRz=0, legL=0)
+    r.key(1, armR=-60, armRz=0, legL=0, rot=180)
+    r.key(fw, rot=180)
     r.key(6, armR=40, armRz=0, legL=-30, lean=10)
     r.key(12, armR=-80, armRz=0, legL=10, lean=20)
     r.key(fw - 2, armR=-80, armRz=0, legL=10, lean=20)
