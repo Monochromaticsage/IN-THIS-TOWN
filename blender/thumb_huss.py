@@ -29,7 +29,7 @@ g = P.char("guy", (2.75, 4.4, PL + 0.95), -30, P.CROWD[0], face="scream")
 g.key(1, armL=-150, armR=-150, armLz=-20, armRz=-20, legL=-25, legR=25)
 jar, lid = H.pickle_jar(None, (2.9, 3.8, PL + 0.27))
 lid.location = (0.25, -0.2, -0.24)
-S.bubble(["HUSS! HUSS!", "HUSS!"], (1.3, 4.6, PL + 6.5), cam, 1, None, size=0.22, tail=1)
+S.bubble(["HUSS! HUSS!", "HUSS!"], (1.3, 4.6, PL + 6.5), cam, 1, None, size=0.26, tail=1)
 
 r = F.ruby((0.3, 1.4, PL), 0, face="shock")
 r.key(1, armL=-128, armR=-128, armLz=-36, armRz=-36, headtilt=4)
