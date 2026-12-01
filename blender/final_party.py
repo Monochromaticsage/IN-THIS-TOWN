@@ -64,7 +64,7 @@ sfx = [
     ("sneakers", shot_t("s05", 1), 0.4), ("wahwah", word_t("s05", "years"), 0.4),
     ("partyhorn", shot_t("s06", 8), 0.45), ("partyhorn", word_t("s06", "hat"), 0.6),
     ("snore", shot_t("s07", 1), 0.5), ("snore", shot_t("s07", 42), 0.5),
-    ("pop", word_t("s08", "sure"), 0.3), ("pop", word_t("s08", "As"), 0.3), ("paper", shot_t("s08", wf("s08", "As") + 6), 0.5),
+    ("pop", word_t("s08", "sure"), 0.3), ("pop", word_t("s08", "As", 1), 0.3), ("paper", shot_t("s08", wf("s08", "As", 1) + 6), 0.5),
     ("sparkle", word_t("s09", "captain"), 0.4), ("slidewhistle", word_t("s09", "Of"), 0.5),
     ("partycrowd", shot_t("s10", 1), 0.28), ("pop", shot_t("s10", 18), 0.3),
     ("creak", shot_t("s11", 1), 0.5), ("crickets", shot_t("s11", 12), 0.3), ("buzz", word_t("s11", "flickering"), 0.5),

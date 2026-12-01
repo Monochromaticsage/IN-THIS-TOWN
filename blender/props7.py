@@ -314,7 +314,7 @@ def flicker_light(loc, f0, f1, energy=260, seed=3, off_frames=(), color="#fff1c4
     f = f0
     while f <= f1:
         on = rnd.random() > 0.18 and not any(a <= f < b_ for a, b_ in off_frames)
-        lvl = 1.0 if on else rnd.choice([0.05, 0.25])
+        lvl = 1.0 if on else rnd.choice([0.3, 0.5])
         em.default_value = 6.0 * lvl
         em.keyframe_insert("default_value", frame=f)
         pl.data.energy = energy * lvl
@@ -385,7 +385,7 @@ def arena(crowd=40, f1=200, cheer_f=None, faces=("smile",), score=((1, "61", "62
     return hpL, hpR, fans
 
 
-def old_gym(f1=200, hole=True, sky="#1b2a5e", light_at=(0.0, 2.6, 4.6), flick_from=1, energy=300, ambient=60):
+def old_gym(f1=200, hole=True, sky="#1b2a5e", light_at=(0.0, 2.6, 4.6), flick_from=1, energy=450, ambient=220):
     """Small run-down gym at night. Hoop on the back wall at y=+5.6 facing -y (rim at (0, 5.1, 3.6))."""
     K.world("night")
     box("ogfloor", (16, 14, 0.2), (0, 0, -0.1), mat(hexc("#a5743f"), 0.6), 0)
@@ -395,7 +395,7 @@ def old_gym(f1=200, hole=True, sky="#1b2a5e", light_at=(0.0, 2.6, 4.6), flick_fr
     box("ogkey", (4.6, 5.6, 0.006), (0, 3.2, 0.004), mat(hexc("#9b7b5a"), 0.7), 0)
     lm = mat(hexc("#e9ecef"), 0.7)
     box("ogline", (16, 0.08, 0.01), (0, -0.6, 0.006), lm, 0)
-    wm = mat(hexc("#8fa39a"), 0.9)
+    wm = mat(hexc("#a9bdb3"), 0.9)
     box("ogB", (16, 0.3, 6), (0, 6.2, 3), wm, 0)
     box("ogL", (0.3, 14, 6), (-7.0, 0, 3), wm, 0)
     box("ogR", (0.3, 14, 6), (7.0, 0, 3), wm, 0)
@@ -416,7 +416,7 @@ def old_gym(f1=200, hole=True, sky="#1b2a5e", light_at=(0.0, 2.6, 4.6), flick_fr
         for k in range(8):
             box("ogcj", (rnd.uniform(0.4, 1.0), rnd.uniform(0.4, 1.0), 0.15),
                 (rnd.uniform(-2, 2), rnd.choice((-2.2, 1.8)), 6.05), cm, 0)
-        box("ogsky", (6, 6, 0.1), (0, -0.2, 7.5), mat(hexc(sky), 0.9, emit=0.6), 0)
+        box("ogsky", (6, 6, 0.1), (0, -0.2, 7.5), mat(hexc(sky), 0.9, emit=1.0), 0)
     else:
         H.ceiling(16, 14, 6, "#6b5b4d")
     hp = hoop((0, 5.6), 0.0, old=True)
@@ -431,6 +431,9 @@ def old_gym(f1=200, hole=True, sky="#1b2a5e", light_at=(0.0, 2.6, 4.6), flick_fr
     bench(-3.6, 3.6, 3.0, 0.0, "#7a5230")
     flicker_light(light_at, flick_from, f1 + 10, energy=energy)
     K.point_light((0, -4, 4.5), "#7b8cff", ambient, 3.0)
+    K.point_light((-3.5, -3.0, 4.0), "#8ea2ff", ambient * 0.8, 3.0)
+    if hole:
+        K.spot((0, -0.2, 7.3), (0, 0.3, 0), "#a9bbff", 1400, 55)
     return hp
 
 
