@@ -515,7 +515,7 @@ def s16(C):
     fm = C.w("mirror")
     mayor_pair(C.n, [(1, dict(armL=0, armR=0, armLz=4, armRz=4)), (fm, dict(armR=-60, armRz=-20)),
                      (fm + 10, dict(armR=-70, armRz=-30, armL=-50, armLz=-20))], [(0, "determined")])
-    r = ruby(RUBY_PEEK, 165, face="shock")
+    r = ruby((-0.7, -1.6, 0), 165, face="shock")
     r.key(1, lean=8, headtilt=-10, armL=0, armR=-40, armRz=-30)
     K.camera(1, C.n, (0.95, -4.6, 2.4), (0.75, -4.1, 2.35), (-0.1, 2.2, 1.9), lens=24)
 
@@ -671,7 +671,7 @@ def s23(C):
     m.face_seq([(0, "smile"), (C.w("smiled"), "sly"), (fb, "evil")])
     m.key(fb, armL=0, armLz=4)
     m.key(fb + 6, armL=-120, armLz=10)
-    K.camera(1, C.n, (-1.0, 2.8, 3.5), (-1.0, 4.0, 3.6), (-0.8, 12.3, 3.6), (-1.0, 12.3, 3.9), lens=26)
+    K.camera(1, C.n, (-1.0, 2.8, 4.4), (-1.0, 4.0, 4.4), (-0.8, 12.3, 3.4), (-1.0, 12.3, 3.7), lens=26)
 
 
 def s24(C):
@@ -753,12 +753,12 @@ def s28(C):
     talk(r, C, moods=((0, "happy", "determined"),), f1=C.w("The") - 2)
     r.key(1, armR=-60, armRz=30, headtilt=8)
     ft = C.w("The")
-    camr = (1.2, 8.6, 2.3)
-    S.bubble(["WAIT. WHICH ONE?"], (0.5, 6.1, 3.35), camr, 2, None, size=0.16, tail=1)
+    camr = (1.3, 9.4, 2.4)
+    S.bubble(["WAIT.", "WHICH ONE?"], (0.65, 6.1, 3.35), camr, 2, None, size=0.13, tail=1)
     m.face_seq([(0, "deadpan")])
     camm = (0.4, 8.6, 2.7)
     S.bubble(["THE", "FIRTHT ONE."], (0.55, 12.3, 4.2), camm, ft, None, size=0.15, tail=-1)
-    c1 = K.camera(1, ft, camr, (1.15, 8.4, 2.3), (1.0, 6.0, 2.15), lens=32)
+    c1 = K.camera(1, ft, camr, (1.25, 9.1, 2.4), (1.0, 6.0, 2.15), lens=32)
     c2 = K.camera(ft, C.n, camm, (0.35, 9.0, 2.7), (0.0, 12.45, 2.95), lens=32)
     cams((1, c1), (ft, c2))
 
