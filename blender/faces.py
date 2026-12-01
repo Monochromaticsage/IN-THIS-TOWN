@@ -136,6 +136,15 @@ def face(expr, opts=()):
         d.line([(186, 359), (326, 359)], fill=INK, width=6)
         for x in range(212, 322, 28):
             d.line([(x, 330), (x, 388)], fill=INK, width=5)
+    elif expr == "laugh":
+        brows(d, 128)
+        for cx, cy in (E, E2):
+            d.arc([cx - 42, cy - 26, cx + 42, cy + 40], 200, 340, fill=INK, width=15)
+        d.ellipse([96, 262, 120, 300], fill=(120, 190, 255, 230))
+        d.ellipse([392, 262, 416, 300], fill=(120, 190, 255, 230))
+        blush(d)
+        d.chord([170, 290, 342, 440], 0, 180, fill=INK)
+        d.chord([214, 372, 298, 436], 0, 180, fill=(240, 100, 120, 255))
     if "glasses" in opts:
         glasses(d)
     if "lipstick" in opts:
@@ -182,7 +191,7 @@ def dog_face(expr="happy"):
     return im
 
 
-EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous", "deadpan", "evil", "tongue", "scream", "puff", "sleep", "strain"]
+EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous", "deadpan", "evil", "tongue", "scream", "puff", "sleep", "strain", "laugh"]
 
 if __name__ == "__main__":
     out = sys.argv[1]
