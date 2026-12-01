@@ -166,16 +166,16 @@ def s03(C):
     S.town_square(seed=5)
     a = P.char("ta", (-1.0, 3.5, PL), 30, P.CROWD[0], face="happy")
     b = P.char("tb", (1.0, 3.5, PL), -30, P.CROWD[6], face="happy")
-    cam = (0.1, -2.6, 2.3)
+    cam = (0.1, -3.4, 2.4)
     fu = C.w("T-H")
     a.key(1, armR=0)
     a.key(8, armR=-60, armRz=20)
     b.key(1, armL=0)
-    S.bubble(["THUP, DUDE?"], (-1.4, 3.3, PL + 3.45), cam, 6, None, size=0.2, tail=1)
-    S.bubble(["THAME OLD,", "THAME OLD."], (1.5, 3.3, PL + 3.6), cam, max(18, fu - 4), None, size=0.2, tail=-1)
+    S.bubble(["THUP, DUDE?"], (-1.15, 3.3, PL + 3.65), cam, 6, None, size=0.18, tail=1)
+    S.bubble(["THAME OLD,", "THAME OLD."], (1.1, 3.3, PL + 3.4), cam, max(18, fu - 4), None, size=0.18, tail=-1)
     talk(a, C, moods=((0, "happy", "smile"),), f0=1, f1=14)
     b.face_seq([(0, "smile"), (fu - 4, "happy"), (fu + 6, "smile")])
-    K.camera(1, C.n, cam, (0.1, -2.2, 2.3), (0, 3.5, 2.2), lens=30)
+    K.camera(1, C.n, cam, (0.1, -3.0, 2.4), (0, 3.5, 2.2), lens=30)
 
 
 def narrator_pass(r):
@@ -208,7 +208,9 @@ def s04(C):
 
 # ---- school
 def school(n, kids=True):
+    K.world("indoor")
     P.classroom()
+    K.box("ceil", (12.4, 8.4, 0.12), (0, 0, 4.26), K.mat(K.hexc("#f1f3f5"), 0.8), 0)
     for (x, y) in ((-3.0, 0.0), (0.0, 0.0), (3.0, 0.0), (-3.0, -2.4), (0.0, -2.4), (3.0, -2.4)):
         P.school_desk(x, y)
     out = []
@@ -235,14 +237,14 @@ def s05(C):
     for f in range(fy, C.n, 5):
         t.key(f, hipz=0.05 if (f // 5) % 2 else 0.0)
     t.face_seq([(0, "determined"), (fy, "scream")])
-    cam = (2.6, -6.2, 3.2)
-    S.bubble(["THIT DOWN", "AND THUT UP!"], (0.4, 2.4, 4.0), cam, fy + 2, None, size=0.24, tail=-1)
+    cam = (1.4, -2.9, 2.75)
+    S.bubble(["THIT DOWN", "AND THUT UP!"], (-0.5, 2.4, 3.55), cam, fy + 2, None, size=0.27, tail=1)
     for k in kids + [r]:
         k.key(fy + 4, hipz=-0.27)
         k.key(fy + 7, hipz=0.05)
         k.key(fy + 11, hipz=-0.27)
         k.face_seq([(0, "smile"), (fy + 5, "shock")])
-    K.camera(1, C.n, cam, (2.3, -5.6, 3.1), (0.2, 1.0, 1.8), lens=26)
+    K.camera(1, C.n, cam, (1.2, -2.4, 2.7), (0.3, 2.0, 1.9), lens=28)
 
 
 def s06(C):
@@ -274,9 +276,9 @@ def s08(C):
     r = ruby((0.0, -0.6, 0), 0, face="smile")
     sw = V.sandwich((0, -0.12, -0.95), r.arms[1], s=0.75)
     sw.rotation_euler = (R(90), 0, 0)
-    r.key(1, armR=-70, armRz=-30)
+    r.key(1, armR=-92, armRz=0, body=-22, head=22)
     for f in range(1, C.n, 8):
-        r.key(f, armR=-78 if (f // 8) % 2 else -66, hipz=0.01 if (f // 8) % 2 else 0)
+        r.key(f, armR=-100 if (f // 8) % 2 else -88, armRz=0, hipz=0.01 if (f // 8) % 2 else 0, body=-22)
     seq = [(0, "smile")]
     for f in range(1, C.n, 6):
         seq.append((f, "puff" if (f // 6) % 2 else "smile"))
@@ -287,7 +289,7 @@ def s08(C):
     for i in range(6):
         cb = K.box("crumb", (0.04, 0.04, 0.03), (0.1 * (i - 3), -0.4, 2.0), cr, 0.01)
         V.drop_bounce(cb, 4 + i * 9, (0.1 * (i - 3), -0.35, 1.95), (0.1 * (i - 3), -0.5, 0.02), dur=10, h=0.05)
-    K.camera(1, C.n, (0.1, -2.6, 2.1), (0.1, -2.4, 2.1), (0, -0.6, 1.95), lens=SEAM_LENS + 4)
+    K.camera(1, C.n, (0.2, -3.3, 2.2), (0.2, -3.0, 2.2), (0.1, -0.6, 2.0), lens=SEAM_LENS + 4)
 
 
 # ---- police
@@ -309,17 +311,17 @@ def s09(C):
     rb = S.robber("robber", (0, 6.0, 0.18), 0, face="sly")
     S.money_bag(rb.arms[1], (0, -0.1, -1.05), s=1.0)
     ft = C.w("Thtop")
-    rb.walk(1, ft, (1.0, 6.5), (3.5, 3.6), step=5, swing=45)
+    rb.walk(1, ft, (1.4, 6.8), (2.6, 3.8), step=5, swing=45)
     rb.key(ft + 2, armL=150, armR=120, armLz=-20, armRz=-20, legL=0, legR=0)
     rb.face_seq([(0, "sly"), (ft + 1, "shock")])
-    cp = S.cop("cop", (-3.4, 2.4, 0.18), -60, face="determined")
+    cp = S.cop("cop", (-1.8, 2.4, 0.18), -60, face="determined")
     cp.key(1, armR=0)
     cp.key(ft, armR=-92, armRz=-6)
     cp.face_seq([(0, "determined"), (ft, "scream")])
     cam = (1.0, -7.0, 2.6)
-    S.bubble(["THTOP RIGHT THERE!"], (-3.4, 2.2, 3.75), cam, ft, C.w("Put"), size=0.3, tail=1)
-    S.bubble(["PUT YOUR", "HANDTH UP!"], (-3.4, 2.2, 3.9), cam, C.w("Put"), None, size=0.3, tail=1)
-    K.camera(1, C.n, cam, (0.6, -6.3, 2.6), (0.6, 4.6, 2.0), (0.2, 4.0, 2.0), lens=24)
+    S.bubble(["THTOP RIGHT THERE!"], (-1.3, 2.2, 3.8), cam, ft, C.w("Put"), size=0.25, tail=-1)
+    S.bubble(["PUT YOUR", "HANDTH UP!"], (-1.5, 2.2, 3.95), cam, C.w("Put"), None, size=0.28, tail=-1)
+    K.camera(1, C.n, cam, (0.6, -6.3, 2.6), (0.5, 4.6, 2.0), (0.4, 4.0, 2.0), lens=24)
 
 
 def s10(C):
@@ -371,22 +373,24 @@ def s12(C):
     sun_south_street(C.n)
     S.ice_cream_kiosk(0.0, 7.0, rot=0)
     r = ruby((0.6, 4.6, 0.18), 0, face="deadpan")
-    S.sock_cone(r.arms[1], (0, -0.1, -0.95), s=1.4).rotation_euler = (R(-90), 0, 0)
-    r.key(1, armR=-75, armRz=-26)
+    S.sock_cone(r.arms[1], (0, -0.12, -0.95), s=1.1).rotation_euler = (R(90), 0, 0)
+    r.key(1, armR=-100, armRz=0, body=-20, head=20)
     f2 = C.w("thock", 1)
-    r.key(f2, armR=-75, armRz=-26)
-    r.key(f2 + 4, armR=-110, armRz=-20, headx=-6)
+    r.key(f2, armR=-100, armRz=0)
+    r.key(f2 + 4, armR=-122, armRz=0, headx=-6, head=20)
     for f in range(f2 + 4, C.n, 4):
-        r.key(f, armR=-110 + (8 if (f // 4) % 2 else -8))
+        r.key(f, armR=-122 + (8 if (f // 4) % 2 else -8), armRz=0)
     r.face_seq([(0, "deadpan"), (f2, "scream")])
-    cam = (0.75, 2.5, 2.2)
-    S.bubble(["A THOCK?!"], (0.15, 4.4, 3.25), cam, f2, None, size=0.16, tail=1)
-    K.camera(1, C.n, cam, (0.72, 2.75, 2.2), (0.6, 4.6, 2.05), lens=SEAM_LENS + 4)
+    cam = (0.8, 1.55, 2.4)
+    S.bubble(["A THOCK?!"], (0.35, 4.4, 3.35), cam, f2, None, size=0.15, tail=1)
+    K.camera(1, C.n, cam, (0.78, 1.85, 2.4), (0.72, 4.5, 2.2), lens=32)
 
 
 # ---- TV robot
 def living_room(n):
+    K.world("indoor")
     K.room(10, 8, 4.0, wall="#ffe8cc", floor="#c98b5a", back_window=True)
+    K.box("ceil", (10.4, 8.4, 0.12), (0, 0, 4.06), K.mat(K.hexc("#fff4e6"), 0.8), 0)
     K.couch(0, 2.6, rot=math.pi)
     tv = K.empty("tvr", (0, -2.4, 0))
     tv.rotation_euler = (0, 0, math.pi)
@@ -399,7 +403,7 @@ def living_room(n):
 
 def s13(C):
     living_room(C.n)
-    r = ruby((0.3, 2.2, 0), 180, face="smile")
+    r = ruby((0.3, 2.2, 0), 0, face="smile")
     Q.sit(r, 1, hipz=-0.3, legs=-85)
     fn = C.w("noticed")
     fr = C.w("robot")
@@ -427,7 +431,7 @@ def s14(C):
         rb["head"].rotation_euler = (0, 0, R(6 if (f // 8) % 2 else -6))
         rb["head"].keyframe_insert("rotation_euler", frame=f)
     cam = (0.5, -3.2, 2.5)
-    S.bubble(["BEEP."], (0.9, 1.0, 3.5), cam, fb, None, size=0.3, tail=-1)
+    S.bubble(["BEEP."], (0.85, 1.0, 2.9), cam, fb, None, size=0.3, tail=-1)
     for k, x in enumerate((-2.5, 2.8)):
         fl = K.point_light((x, -1.0, 2.5), "#ffffff", 0, 0.3)
         for f, e in ((k * 9 + 10, 0), (k * 9 + 11, 1500), (k * 9 + 13, 0), (k * 9 + 40, 0), (k * 9 + 41, 1500), (k * 9 + 43, 0)):
@@ -452,7 +456,7 @@ def s15(C):
     sp = K.spot((3.5, 6.0, 1.8), (1.0, 12.0, 0.8), "#fff3bf", 900, 28)
     sp.parent = r.arms[1]
     sp.location = (0, -0.2, -1.0)
-    K.camera(1, C.n, (6.5, -2.0, 3.2), (6.0, -1.0, 3.0), (2.0, 9.0, 2.4), (1.0, 10.0, 2.4), lens=24)
+    K.camera(1, C.n, (5.6, 1.6, 2.8), (3.8, 4.4, 2.6), (3.0, 7.0, 2.0), (1.0, 10.5, 2.4), lens=24)
 
 
 def hall_interior(n):
@@ -481,6 +485,7 @@ def hall_interior(n):
 
 
 MIRROR_Y = 2.85
+RUBY_PEEK = (-0.35, -1.6, 0)
 
 
 def mayor_pair(n, keys, faces, at=(0.0, 1.9)):
@@ -505,13 +510,13 @@ def mayor_pair(n, keys, faces, at=(0.0, 1.9)):
 
 def s16(C):
     hall_interior(C.n)
-    S.curtain(0, -0.9, z_top=3.6, w=4.4, gap=1.2)
+    S.curtain(0, -0.9, z_top=3.6, w=5.0, gap=1.6)
     fm = C.w("mirror")
     mayor_pair(C.n, [(1, dict(armL=0, armR=0, armLz=4, armRz=4)), (fm, dict(armR=-60, armRz=-20)),
                      (fm + 10, dict(armR=-70, armRz=-30, armL=-50, armLz=-20))], [(0, "determined")])
-    r = ruby((-0.85, -1.15, 0), 180 - 25, face="shock")
+    r = ruby(RUBY_PEEK, 165, face="shock")
     r.key(1, lean=8, headtilt=-10, armL=0, armR=-40, armRz=-30)
-    K.camera(1, C.n, (-1.8, -3.6, 2.0), (-1.5, -3.2, 2.0), (0.0, 2.6, 1.7), lens=26)
+    K.camera(1, C.n, (0.95, -4.6, 2.4), (0.75, -4.1, 2.35), (-0.1, 2.2, 1.9), lens=24)
 
 
 def s17(C):
@@ -525,23 +530,25 @@ def s17(C):
     faces = [(0, "determined"), (f1, "happy"), (f1 + 8, "determined"), (f2, "happy"), (f2 + 8, "nervous"),
              (f3, "happy"), (f3 + 10, "sad"), (C.n - 10, "scream")]
     mayor_pair(C.n, keys, faces)
-    cam = (0.9, 0.6, 2.35)
+    cam = (1.25, 0.05, 2.3)
     ry = 2 * MIRROR_Y - 1.9
-    S.bubble(["THUPER THPAGHETTI."], (-0.55, 2.6, 3.05), cam, f1, f2, size=0.11, tail=1)
-    S.bubble(["THILLY THNAKETH."], (-0.55, 2.6, 3.05), cam, f2, f3, size=0.11, tail=1)
-    S.bubble(["THIXTY THIX", "THAUTHAGETH."], (-0.55, 2.6, 3.1), cam, f3, None, size=0.11, tail=1)
-    K.camera(1, C.n, cam, (0.75, 0.9, 2.35), (0.0, ry, 2.15), lens=32)
+    bl = (0.35, 2.72, 3.05)
+    S.bubble(["THUPER", "THPAGHETTI."], bl, cam, f1, f2, size=0.12, tail=-1)
+    S.bubble(["THILLY", "THNAKETH."], bl, cam, f2, f3, size=0.12, tail=-1)
+    S.bubble(["THIXTY THIX", "THAUTHAGETH."], bl, cam, f3, None, size=0.12, tail=-1)
+    K.camera(1, C.n, cam, (1.15, 0.25, 2.3), (0.0, ry, 2.15), (0.0, ry, 2.2), lens=40)
 
 
 def s18(C):
     hall_interior(C.n)
-    S.curtain(0, -0.9, z_top=3.6, w=4.4, gap=1.2)
-    r = ruby((-0.85, -1.15, 0), 180 - 25, face="shock")
+    S.curtain(0, -0.9, z_top=3.6, w=5.0, gap=1.6)
+    r = ruby(RUBY_PEEK, 165, face="shock")
     r.key(1, lean=8, headtilt=-10, armL=0, armR=0)
-    r.key(C.w("couldn't"), armL=-150, armR=-150, armLz=-42, armRz=-42)
+    K.point_light((-0.4, 0.2, 2.8), "#fff0dd", 70, 0.6)
+    r.key(C.w("couldn't"), armL=-150, armR=-150, armLz=-22, armRz=-22)
     r.face_seq([(0, "shock"), (C.w("banned"), "determined")])
     mayor_pair(C.n, [(1, dict(armL=0, armR=-80, armRz=-10))], [(0, "determined")])
-    K.camera(1, C.n, (-0.4, 1.0, 2.0), (-0.6, -0.2, 2.15), (-0.8, -1.2, 2.0), (-0.85, -1.2, 2.15), lens=30)
+    K.camera(1, C.n, (-0.05, 1.05, 2.2), (-0.22, 0.4, 2.15), (-0.37, -1.3, 2.1), (-0.37, -1.3, 2.15), lens=30)
 
 
 # ---- the video goes public
@@ -708,9 +715,9 @@ def s26(C):
     t.key(1, armR=0)
     t.key(fy, armR=-150, armRz=-10)
     t.face_seq([(0, "determined"), (fy, "scream")])
-    cam = (2.6, -6.2, 3.2)
-    S.bubble(["FUT YOUR FENCILS", "DOWN, FLEASE!"], (0.4, 2.4, 4.0), cam, fy + 2, None, size=0.24, tail=-1)
-    K.camera(1, C.n, cam, (2.3, -5.6, 3.1), (0.2, 1.0, 1.8), lens=26)
+    cam = (1.4, -2.9, 2.75)
+    S.bubble(["FUT YOUR FENCILS", "DOWN, FLEASE!"], (0.0, 2.4, 3.6), cam, fy + 2, None, size=0.2, tail=1)
+    K.camera(1, C.n, cam, (1.2, -2.4, 2.7), (0.3, 2.0, 1.9), lens=28)
 
 
 P_SIGNS = [("FREE THE F",), ("WE WANT", "FIZZA!"), ("FENCILS?!",), None, ("GIVE IT", "BACK!"), ("UN-BAN P",)]
