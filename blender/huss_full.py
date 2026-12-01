@@ -134,6 +134,33 @@ def steam(loc, f0, f1, n=10, seed=3, rise=0.6):
         K.vis(p, st, st + 27)
 
 
+def steam_lines(loc, f0, f1, n=3, h=0.32, seed=2):
+    """Cartoon heat/steam squiggles rising from a spot."""
+    rnd = random.Random(seed)
+    m = K.mat(K.hexc("#ffffff"), 0.5, emit=1.2)
+    for i in range(n):
+        x = loc[0] + (i - (n - 1) / 2) * 0.09
+        piv = K.empty("stl", (x, loc[1], loc[2]))
+        for k in range(3):
+            seg = K.box("stls", (0.025, 0.025, h / 3), (0.03 * (1 if k % 2 else -1), 0, h / 6 + k * h / 3),
+                        m, 0.01, piv)
+            seg.rotation_euler = (0, R(25 if k % 2 else -25), 0)
+        ph = rnd.randint(0, 10)
+        for f in range(f0 - ph, f1 + 12, 12):
+            piv.location = (x, loc[1], loc[2])
+            piv.scale = (1, 1, 0.2)
+            piv.keyframe_insert("location", frame=f)
+            piv.keyframe_insert("scale", frame=f)
+            piv.location = (x, loc[1], loc[2] + 0.12)
+            piv.scale = (1, 1, 1.0)
+            piv.keyframe_insert("location", frame=f + 8)
+            piv.keyframe_insert("scale", frame=f + 8)
+            piv.location = (x, loc[1], loc[2] + 0.2)
+            piv.scale = (1, 1, 0.05)
+            piv.keyframe_insert("location", frame=f + 11)
+            piv.keyframe_insert("scale", frame=f + 11)
+
+
 def town(poster=True, seed=5):
     return S.town_square(seed=seed, poster=POSTER_TEX if poster else None)
 
@@ -319,7 +346,8 @@ def s06(C):
     for x in (-0.2, 0.22):
         sh = H.sneaker((x, 0.4, 0.05), R(8 if x > 0 else -6))
         K.vis(sh, fo + 3, None)
-    steam((0.0, 0.45, 0.25), fb, C.n + 30, n=8)
+    steam_lines((-0.2, 0.42, 0.3), fb, C.n + 12, seed=2)
+    steam_lines((0.22, 0.42, 0.3), fb, C.n + 12, seed=5)
     obs = onlookers(4, face="happy")
     for i, c in enumerate(obs):
         c.key(1, armL=-130, armR=-130, armLz=-25, armRz=-25)
@@ -336,8 +364,8 @@ def s07(C):
     car.rotation_euler = (R(4), R(-3), R(12))
     for x in (-0.2, 0.22):
         H.sneaker((x, 0.4, 0.05), R(8 if x > 0 else -6))
-    steam((-0.2, 0.42, 0.25), -30, C.n + 30, n=12, seed=4)
-    steam((0.22, 0.42, 0.25), -26, C.n + 30, n=12, seed=7)
+    steam_lines((-0.2, 0.42, 0.3), 1, C.n + 12, seed=2)
+    steam_lines((0.22, 0.42, 0.3), 1, C.n + 12, seed=5)
     for i, c in enumerate(onlookers(2, face="shock")):
         pass
     K.camera(1, C.n, (0.75, -1.5, 0.75), (0.6, -1.15, 0.65), (0.0, 0.45, 0.3), (0.0, 0.45, 0.28), lens=32)
