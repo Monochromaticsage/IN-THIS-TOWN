@@ -119,6 +119,23 @@ def face(expr, opts=()):
         d.ellipse([70, 270, 190, 370], fill=(255, 120, 140, 160))
         d.ellipse([322, 270, 442, 370], fill=(255, 120, 140, 160))
         d.ellipse([238, 336, 274, 372], fill=INK)
+    elif expr == "sleep":
+        brows(d, 160)
+        for cx, cy in (E, E2):
+            d.arc([cx - 40, cy - 30, cx + 40, cy + 30], 20, 160, fill=INK, width=14)
+        blush(d)
+        d.ellipse([240, 340, 272, 372], fill=INK)
+    elif expr == "strain":
+        d.line([(118, 140), (200, 170)], fill=INK, width=16)
+        d.line([(312, 170), (394, 140)], fill=INK, width=16)
+        for cx, cy, sgn in ((E[0], E[1], 1), (E2[0], E2[1], -1)):
+            d.line([(cx - 40 * sgn, cy - 34), (cx + 34 * sgn, cy), (cx - 40 * sgn, cy + 34)], fill=INK, width=16, joint="curve")
+        d.ellipse([70, 280, 200, 370], fill=(255, 80, 90, 190))
+        d.ellipse([312, 280, 442, 370], fill=(255, 80, 90, 190))
+        d.rounded_rectangle([180, 326, 332, 392], 18, fill=WHITE, outline=INK, width=10)
+        d.line([(186, 359), (326, 359)], fill=INK, width=6)
+        for x in range(212, 322, 28):
+            d.line([(x, 330), (x, 388)], fill=INK, width=5)
     if "glasses" in opts:
         glasses(d)
     if "lipstick" in opts:
@@ -165,7 +182,7 @@ def dog_face(expr="happy"):
     return im
 
 
-EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous", "deadpan", "evil", "tongue", "scream", "puff"]
+EXPRS = ["smile", "happy", "shock", "worried", "sad", "sly", "wink", "determined", "nervous", "deadpan", "evil", "tongue", "scream", "puff", "sleep", "strain"]
 
 if __name__ == "__main__":
     out = sys.argv[1]
