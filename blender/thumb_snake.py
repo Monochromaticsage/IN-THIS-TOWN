@@ -30,7 +30,7 @@ S.snake((-0.9, 4.0, PL + 0.1), rot=R(150), s=1.0)
 
 m = F.mayor((2.0, 4.6, PL), -25, face="nervous")
 m.key(1, armR=-100, armRz=-20, armL=0, headtilt=-6)
-S.bubble(["THUPER", "THPAGHETTI!"], (1.75, 4.4, PL + 3.95), cam, 1, None, size=0.27, tail=1)
+S.bubble(["THUPER", "THPAGHETTI!"], (1.4, 4.4, PL + 3.95), cam, 1, None, size=0.25, tail=1)
 
 r = F.ruby((0.3, 1.5, PL), 0, face="scream")
 r.key(1, armL=-150, armR=-150, armLz=-22, armRz=-22, headtilt=-4)
