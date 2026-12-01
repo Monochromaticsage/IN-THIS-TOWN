@@ -346,7 +346,7 @@ def s05(C):
     p4 = P.char("pl4", (3.2, 1.6, 0), 30, B.TEAM[4], face="wink")
     B.jersey(p4, 1)
     p4.wave(1, C.n + 10, arm="L")
-    K.camera(1, C.n, (0.6, -6.6, 2.6), (0.3, -5.9, 2.65), (0.2, 6.0, 2.7), (0.1, 6.0, 2.8), lens=22)
+    K.camera(1, C.n, (0.6, -6.6, 3.7), (0.3, -5.9, 3.65), (0.2, 6.0, 2.5), (0.1, 6.0, 2.6), lens=22)
 
 
 def s06(C):
@@ -821,7 +821,7 @@ def s24(C):
     keyloc(ball, [(1, h0), (fh - 6, h1), (fh - 1, up), (fh + 2, (up[0] + 0.6, up[1], up[2] + 0.8)),
                   (fh + 12, (up[0] + 4.0, up[1], up[2] + 4.0))], linear=False)
     cam = (0.6, -0.95, 2.3)
-    S.bubble(HUSS, (-1.6, -0.75, 3.45), cam, fh, None, size=0.17, tail=-1)
+    S.bubble(HUSS, (-1.95, 0.5, 3.2), cam, fh, None, size=0.15, tail=-1)
     gy = P.char("bigG", (0.2, 0.9, 0), -110, B.GOLD[0], face="shock", scale=1.35)
     gy.key(1, armL=-160, armR=-160, armLz=-20, armRz=-20)
     K.camera(1, C.n, cam, (0.2, -0.78, 2.35), (-2.0, 0.0, 2.3), lens=28)
@@ -868,7 +868,7 @@ def s26(C):
     tw = S.tumbleweed((-9.0, -1.5, 0.6), s=0.8)
     keyloc(tw, [(fs, (-9.0, -1.5, 0.6)), (C.n + 5, (6.0, -1.0, 0.6))])
     U.spin(tw, fs, C.n + 5, axis=1, speed=14)
-    c1 = K.camera(1, fs, (2.3, 3.4, 2.25), (2.35, 3.7, 2.2), (2.5, 6.1, 1.95), lens=30)
+    c1 = K.camera(1, fs, (2.25, 2.7, 2.35), (2.3, 3.0, 2.3), (2.5, 6.1, 1.85), lens=30)
     c2 = K.camera(fs, C.n, (-1.2, -9.4, 3.0), (-0.8, -9.0, 3.0), (0.5, 3.0, 2.4), lens=22)
     cams((1, c1), (fs, c2))
 
@@ -890,7 +890,7 @@ def s27(C):
         c.key(C.n - 4, armL=-160, armR=-160, armLz=-20, armRz=-20)
         c.face_seq([(0, "scream")])
     Q.confetti((WIN_AT[0] - 1, 0.5, 0.3), 1, C.n, n=90, area=5.0, top=7.5)
-    K.camera(1, C.n, (2.4, -7.8, 2.9), (3.2, -7.2, 2.8), (8.6, 1.0, 2.1), lens=24)
+    K.camera(1, C.n, (4.2, -6.4, 2.8), (4.9, -5.8, 2.7), (9.0, 0.6, 2.0), lens=24)
 
 
 def s28(C):
@@ -904,7 +904,7 @@ def s28(C):
     r.key(1, armL=0, armR=0, armLz=4, armRz=4)
     Q.confetti((9.6, 0.4, 0.3), 1, C.n, n=60, area=3.0, top=5.5)
     cam = (9.35, -3.5, 2.4)
-    S.bubble(["RUBY, SINCE WHEN CAN", "YOU PLAY LIKE THAT?!"], (8.75, 0.55, 3.75), cam, C.w("Ruby"), None, size=0.11, tail=-1)
+    S.bubble(["RUBY, SINCE WHEN CAN", "YOU PLAY LIKE THAT?!"], (9.2, 0.55, 3.75), cam, C.w("Ruby"), None, size=0.105, tail=-1)
     K.camera(1, C.n, cam, (9.4, -3.1, 2.4), (9.6, 0.4, 2.2), lens=26)
 
 
@@ -920,9 +920,9 @@ def s29(C):
     shades_slide(r, fs - 4, fs + 1)
     talk(r, C, moods=((0, "deadpan", "deadpan"),))
     Q.confetti((10.0, 0.0, 0.3), 1, C.n, n=50, area=2.5, top=5.0)
-    cam = (9.85, -2.05, 2.25)
-    S.bubble(["SINCE YOU WERE", "OUT PARTYING."], (10.95, 0.05, 3.05), cam, fs, None, size=0.095, tail=-1)
-    K.camera(1, C.n, cam, (9.9, -1.75, 2.25), (10.2, 0.1, 2.15), lens=30)
+    cam = (9.8, -2.45, 2.3)
+    S.bubble(["SINCE YOU WERE", "OUT PARTYING."], (10.55, 0.1, 3.1), cam, fs, None, size=0.09, tail=-1)
+    K.camera(1, C.n, cam, (9.85, -2.15, 2.3), (10.2, 0.1, 2.2), lens=30)
 
 
 # ------------------------------------------------------------------ the town trains, then parties again
@@ -947,27 +947,27 @@ def s30(C):
     cancelled()
     fj = C.w("Just")
     hf = [C.w("Huss"), C.w("huss", 1), C.w("huss", 2)]
-    co = coach((-6.0, 6.6, 0), 0, face="strain", hat=False)
+    co = coach((-0.7, 5.1, 0), 10, face="strain", hat=False)
     jumping_jacks(co, 1, C.n + 6, beat=10)
-    p = P.char("trainer1", (-3.6, 6.8, 0), 0, B.TEAM[1], face="strain")
+    p = P.char("trainer1", (0.85, 4.1, 0), 0, B.TEAM[1], face="strain")
     B.jersey(p, 23)
     bb = B.basketball((0, 0, 0))
     B.dribble(p, bb, 1, C.n + 10, period=8)
-    dj = P.char("trainerdj", (4.1, 6.4, 0.7), 180, B.DJ, face="strain")
+    dj = P.char("trainerdj", (2.1, 4.5, 0.35), 90, B.DJ, face="strain")
     H.headset(dj)
     pushups(dj, 1, C.n + 6)
-    t = P.char("trainer3", (6.7, 6.8, 0), -10, B.TEAM[0], face="strain", scale=1.2)
+    t = P.char("trainer3", (4.6, 5.3, 0), -15, B.TEAM[0], face="strain", scale=1.2)
     B.jersey(t, 99)
     for arm in t.arms:
         H.dumbbell(arm, (0, -0.05, -0.65), (0, 0, R(90)))
     for k, f in enumerate(range(1, C.n + 10, 12)):
         t.key(f, armL=-170 if k % 2 else -10, armR=-170 if k % 2 else -10, armLz=-15, armRz=-15)
-    cam2a, cam2b = (-4.2, -4.9, 2.7), (2.4, -4.9, 2.7)
-    for (x, z), f, tl in zip(((-6.0, 3.7), (-3.6, 3.7), (4.3, 2.6)), hf, (-1, 1, -1)):
-        S.bubble(HUSS, (x, 6.6, z), (x * 0.5, -4.9, 2.7), f, None, size=0.2, tail=tl)
-    S.bubble(HUSS, (6.7, 6.6, 3.9), (3.0, -4.9, 2.7), hf[2] + 2, None, size=0.2, tail=1)
-    c1 = K.camera(1, fj, (-9.6, -5.0, 7.6), (-8.6, -4.8, 7.0), (2.0, 4.0, 1.0), (2.4, 4.0, 1.2), lens=24)
-    c2 = K.camera(fj, C.n, cam2a, cam2b, (-3.4, 6.6, 1.6), (3.6, 6.6, 1.6), lens=24)
+    cam2 = (1.6, -2.6, 2.4)
+    for (x, y, z), f, tl in zip(((-0.7, 5.0, 3.35), (0.85, 4.0, 3.25), (3.4, 4.4, 1.95)), hf, (-1, 1, -1)):
+        S.bubble(HUSS, (x, y, z), cam2, f, None, size=0.16, tail=tl)
+    S.bubble(HUSS, (4.6, 5.2, 3.75), cam2, hf[2] + 2, None, size=0.16, tail=1)
+    c1 = K.camera(1, fj, (-3.0, -4.0, 4.6), (-2.0, -3.8, 4.3), (1.2, 5.6, 1.5), (1.4, 5.6, 1.6), lens=22)
+    c2 = K.camera(fj, C.n, cam2, (1.6, -2.0, 2.4), (1.6, 5.0, 1.8), lens=24)
     cams((1, c1), (fj, c2))
 
 
@@ -980,13 +980,13 @@ def s31(C):
     K.fence(-6, 6, 4.0)
     K.point_light((0, 2.0, 2.8), "#ffd88a", 260, 1.0)
     K.point_light((0, -3.0, 3.0), "#9db8ff", 120, 2.0)
-    d0 = P.dog("dog0", (-1.1, 1.0, 0.0), R(-10), color="#c98b4a", scale=0.75)
+    d0 = P.dog("dog0", (-0.95, 1.0, 0.0), R(-10), color="#c98b4a", scale=0.75)
     B.dog_band(d0)
     bb = B.basketball((0, 0, 0), r=0.2)
     for k, f in enumerate(range(1, C.n + 10, 8)):
-        bb.location = (-1.1 + 0.05, 0.3, 0.75)
+        bb.location = (-0.95 + 0.05, 0.3, 0.75)
         bb.keyframe_insert("location", frame=f)
-        bb.location = (-1.1 + 0.05, 0.35, 0.2)
+        bb.location = (-0.95 + 0.05, 0.35, 0.2)
         bb.keyframe_insert("location", frame=f + 4)
         d0["head"].rotation_euler = (R(-25), 0, 0)
         d0["head"].keyframe_insert("rotation_euler", frame=f)
@@ -1003,16 +1003,16 @@ def s31(C):
         d1["body"].rotation_euler = (R(-10), 0, 0)
         d1["body"].keyframe_insert("location", frame=f + 5)
         d1["body"].keyframe_insert("rotation_euler", frame=f + 5)
-    d2 = P.dog("dog2", (1.3, 0.9, 0.0), R(15), color="#343a40", scale=0.75, ear="#212529")
+    d2 = P.dog("dog2", (1.15, 0.9, 0.0), R(15), color="#8d6e63", scale=0.75, ear="#5d4037")
     B.dog_band(d2, "#51cf66")
     db = H.dumbbell(d2["head"], (0, -0.48, 0.05), (0, 0, R(90)))
     db.scale = (1.6, 1.6, 1.6)
     for k, f in enumerate(range(1, C.n + 10, 9)):
         d2["head"].rotation_euler = (R(-20 if k % 2 else 10), 0, 0)
         d2["head"].keyframe_insert("rotation_euler", frame=f)
-    cam = (0.2, -2.9, 1.4)
-    S.bubble(["HUSS!"], (0.2, 1.6, 1.85), cam, C.w("training"), None, size=0.1, tail=-1)
-    K.camera(1, C.n, cam, (0.15, -2.5, 1.35), (0.0, 1.0, 0.7), lens=28)
+    cam = (0.1, -4.2, 1.7)
+    S.bubble(["HUSS!"], (0.2, 1.6, 1.9), cam, C.w("training"), None, size=0.11, tail=-1)
+    K.camera(1, C.n, cam, (0.05, -3.7, 1.6), (0.1, 1.0, 0.75), lens=26)
 
 
 def s32(C):
@@ -1078,7 +1078,7 @@ def s33(C):
     ball = B.basketball((0, 0, 0))
     tuck(r, ball, "R")
     tuck_walk(r, 1, C.n, (0.9, 4.25), (2.55, 4.35), step=9, side="R")
-    K.camera(1, C.n, (5.4, -1.8, 2.3), (3.6, 0.6, 2.9), (4.6, 5.8, 2.0), (2.4, 6.0, 2.9), lens=SEAM_LENS)
+    K.camera(1, C.n, (6.6, -1.6, 2.4), (3.6, 0.6, 2.9), (5.6, 6.0, 1.8), (2.4, 6.0, 2.9), lens=SEAM_LENS)
 
 
 def s34(C):

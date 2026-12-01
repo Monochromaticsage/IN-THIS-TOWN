@@ -350,7 +350,7 @@ def home_gym(score=((1, "2", "118", "1:12"),), days=True):
     sb = score_board((5.5, 13.0, 4.6), 0.0, score, home="PARTY ANIMALS", away="VISITORS")
     for x in (-8, 0, 8):
         for y in (-4, 4):
-            K.point_light((x, y, 7.2), "#fff6e8", 520, 2.5)
+            K.point_light((x, y, 5.6), "#fff6e8", 420, 2.5)
     return hp1, hp2
 
 
