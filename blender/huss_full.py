@@ -119,16 +119,16 @@ def street(seed=4):
     K.neighborhood(day=True, seed=seed)
 
 
-def steam(loc, f0, f1, n=10, seed=3, rise=0.9):
+def steam(loc, f0, f1, n=10, seed=3, rise=0.6):
     rnd = random.Random(seed)
     m = K.mat(K.hexc("#f1f3f5"), 0.9, emit=0.3)
     for i in range(n):
         st = f0 + int(i * (f1 - f0) / n)
-        p = K.prim("ico", "steam", loc, (0.03,) * 3, m, subdivisions=2)
+        p = K.prim("ico", "steam", loc, (0.02,) * 3, m, subdivisions=2)
         p.keyframe_insert("location", frame=st)
         p.keyframe_insert("scale", frame=st)
         p.location = (loc[0] + rnd.uniform(-0.15, 0.15), loc[1] + rnd.uniform(-0.1, 0.1), loc[2] + rise)
-        p.scale = (0.13,) * 3
+        p.scale = (0.07,) * 3
         p.keyframe_insert("location", frame=st + 26)
         p.keyframe_insert("scale", frame=st + 26)
         K.vis(p, st, st + 27)
@@ -296,9 +296,9 @@ def s05(C):
         c.key(1, armL=0, armR=0)
         c.key(10 + i * 3, armL=-150, armR=-150, armLz=-20, armRz=-20)
         c.key(18 + i * 3, armL=-130, armR=-130, armLz=-25, armRz=-25)
-    cam = (3.6, -8.0, 2.4)
-    S.bubble(HUSS, (2.0, 1.0, 5.2), cam, fh, None, size=0.3, tail=-1)
-    K.camera(1, C.n, cam, (3.0, -7.0, 2.5), (0.2, 1.2, 2.6), (0.2, 1.2, 2.5), lens=28)
+    cam = (3.2, -6.6, 2.4)
+    S.bubble(HUSS, (1.9, 1.0, 5.1), cam, fh, None, size=0.28, tail=-1)
+    K.camera(1, C.n, cam, (2.8, -5.9, 2.5), (0.2, 1.2, 2.6), (0.2, 1.2, 2.5), lens=26)
 
 
 def s06(C):
@@ -374,7 +374,7 @@ def s09(C):
     s.run(1, fn + 4, (4.0, 0.0), (29.5, 0.0))
     keyscale(s.root, [(fn + 3, 1.0), (fn + 6, 0.001)])
     s.face_seq([(0, "happy")])
-    for k, (yy, sp) in enumerate(((-1.6, P.CROWD[5]), (1.6, P.CROWD[3]))):
+    for k, (yy, sp) in enumerate(((1.6, P.CROWD[5]), (3.2, P.CROWD[3]))):
         o = P.char(f"runner{k}", (-1.0, yy, 0.06), 90, sp, face="strain")
         o.run(1, 30 + k * 8, (-1.5 - k, yy), (6.5 + k * 0.5, yy))
         o.key(32 + k * 8, rot=90)
@@ -436,9 +436,9 @@ def s11(C):
     top.keyframe_insert("rotation_euler", frame=C.n + 30)
     K._linear(top)
     audience(12, C.n + 10)
-    cam = (-4.6, -7.6, 3.0)
-    S.bubble(HUSS, (-1.6, 2.4, 3.3), cam, 10, fv, size=0.24, tail=1)
-    c = K.camera(1, C.n, cam, (-4.1, -6.6, 2.9), (0.0, 2.6, 2.6), (-0.3, 2.6, 2.4), lens=26)
+    cam = (-3.8, -7.0, 5.2)
+    S.bubble(HUSS, (-1.7, 2.4, 3.4), cam, 10, fv, size=0.24, tail=1)
+    c = K.camera(1, C.n, cam, (-3.4, -6.2, 5.0), (-0.3, 2.6, 1.9), (-0.4, 2.6, 1.6), lens=26)
     H.blackout(c, [(fv - 1, fv + 2)], eyes=[(fv - 1, fv + 2, (0.0, 0.02))])
 
 
@@ -669,7 +669,7 @@ def s21(C):
         K.prim("cyl", "gogl", (sx, -0.04, 0.05), (0.11, 0.11, 0.04), K.mat(K.hexc("#66d9e8"), 0.1, emit=0.4), gg,
                rot=(R(90), 0, 0), vertices=14)
     K.vis(gg, fh + 31, None)
-    Q.smoke((0.6, 0.2, 0.2), fh + 32, C.n + 20, n=4, color="#ced4da", spread=0.15, rise=1.2)
+    steam((0.6, 0.2, 0.15), fh + 32, C.n + 20, n=6)
     r = ruby((3.6, -1.2, 0), -60, face="shock")
     r.run(fw, fw + 16, (4.4, -2.6), (2.0, -0.4))
     r.key(fw + 22, rot=-30, armL=-150, armR=-150, armLz=-22, armRz=-22)
@@ -793,7 +793,7 @@ def s27(C):
     ball = H.bowling_ball((2.2, 1.0, 0.25), None, "#40c057", 0.22)
     keyloc(ball, [(1, (2.2, 1.0, 0.25)), (26, (2.2, 13.5, 0.25))])
     cam = (0.3, -11.0, 3.1)
-    S.bubble(["BOWLING. WE'RE", "IN THE FINALS!"], (-1.1, -1.6, 4.15), cam, 2, None, size=0.2, tail=1)
+    S.bubble(["BOWLING. WE'RE", "IN THE FINALS!"], (-1.1, -1.6, 4.25), cam, 2, None, size=0.25, tail=1)
     K.camera(1, C.n, cam, (0.25, -10.2, 3.05), (0.0, -0.8, 3.1), (0.0, -0.8, 3.0), lens=26)
 
 
@@ -901,7 +901,7 @@ def s32(C):
     r.key(24, head=25, headx=-5)
     hs = H.husser("husser2", (3.35, 1.05, 0), -30, s=1.6, eyes_on=6)
     cam = (1.45, -2.6, 2.2)
-    S.bubble(["...OOPS."], (2.25, -0.5, 3.05), cam, 4, None, size=0.08, tail=1)
+    S.bubble(["...OOPS."], (2.2, -0.18, 2.95), cam, 4, None, size=0.07, tail=1)
     K.camera(1, C.n, cam, (1.6, -2.25, 2.2), (2.6, -0.4, 2.45), lens=30)
 
 
@@ -945,7 +945,7 @@ def s34(C):
     for f in range(1, C.n + 10, 8):
         hs.key(f, armL=-150 if (f // 8) % 2 else -110, armLz=-20, body=20)
     cam0 = (-5.0, -2.4, 3.2)
-    S.bubble(["TEAM'S FULL."], (-3.3, 6.9, 4.6), cam0, 6, None, size=0.2, tail=-1)
+    S.bubble(["TEAM'S FULL."], (-4.4, 6.8, 5.4), cam0, 6, None, size=0.15, tail=-1)
     a, tg = S.fill_pose(pb, SEAM_FILL, SEAM_LENS)
     K.camera(1, C.n, cam0, a, (-6.0, 8.0, 3.6), tg, lens=SEAM_LENS)
 
