@@ -486,6 +486,7 @@ def hall_interior(n):
 
 MIRROR_Y = 2.85
 RUBY_PEEK = (-0.35, -1.6, 0)
+BANNER = (-2.0, 12.3, 4.9)   # the NO P banner, between the columns left of the mayor
 
 
 def mayor_pair(n, keys, faces, at=(0.0, 1.9)):
@@ -586,8 +587,8 @@ def march_crowd(C, signs, seed=1, n=12, y0=-6.0, march=(0, 6.0), face="determine
         spots.append((-6.0 + (i % 6) * 2.4 + rnd.uniform(-0.4, 0.4), y0 + (i // 6) * 2.2 + rnd.uniform(-0.3, 0.3)))
     cr = []
     for i, (x, y) in enumerate(spots):
-        c = P.char(f"mc{i}", (x, y, PL), 0, P.CROWD[i % 8], face=face)
-        c.walk(1, C.n, (x, y), (x + march[0], y - march[1]), step=9, swing=24, rot=0)
+        c = P.char(f"mc{i}", (x, y, PL), 180, P.CROWD[i % 8], face=face)
+        c.walk(1, C.n, (x, y), (x + march[0], y + march[1]), step=9, swing=24, rot=180)
         ln = signs[i % len(signs)]
         if ln:
             sg = S.protest_sign(c.arms[1], (0, 0.0, -1.25), ln)
@@ -601,12 +602,12 @@ def march_crowd(C, signs, seed=1, n=12, y0=-6.0, march=(0, 6.0), face="determine
 def s20(C):
     S.town_square(seed=5)
     K.SUN_FROM = SIDE_SUN
-    march_crowd(C, MARCH_SIGNS, y0=8.0, march=(0, 7.0))
-    r = ruby((0.4, 6.0, PL), 0, face="determined")
-    r.walk(1, C.n, (0.4, 6.5), (0.4, -0.5), step=9, swing=24, rot=0)
+    march_crowd(C, MARCH_SIGNS, n=18, y0=-7.0, march=(0, 7.0))
+    r = ruby((0.4, -0.6, PL), 180, face="determined")
+    r.walk(1, C.n, (0.4, -0.6), (0.4, 6.4), step=9, swing=24, rot=180)
     for f in range(1, C.n + 9, 9):
         r.key(f, armL=-160 if (f // 9) % 2 else -140, armLz=-6)
-    K.camera(1, C.n, (2.0, 13.8, 4.6), (2.4, 13.4, 4.8), (0.0, 2.0, 1.8), (0, 0.0, 1.6), lens=24)
+    K.camera(1, C.n, (2.2, 10.2, 4.2), (2.5, 9.8, 4.4), (0.0, 0.0, 1.6), (0.0, 2.5, 1.6), lens=28)
 
 
 def podium_mayor(face="determined"):
@@ -638,9 +639,9 @@ def s21(C):
     m.key(ff, armR=-60, armRz=-20, armL=-60, armLz=-20)
     m.key(ff + 8, armR=-90, armRz=20, armL=-90, armLz=20, headtilt=-6)
     m.face_seq([(0, "nervous"), (ff, "sad")])
-    cam = (1.6, 3.2, 2.6)
-    S.bubble(["FINE! THE LETTER $", "ITH LEGAL AGAIN!"], (1.1, 12.0, 4.6), cam, ff, None, size=0.24, tail=-1)
-    K.camera(1, C.n, cam, (1.4, 4.2, 2.7), (0.0, 12.4, 2.9), lens=30)
+    cam = (1.5, 3.2, 3.3)
+    S.bubble(["FINE! THE LETTER $", "ITH LEGAL AGAIN!"], (0.3, 12.0, 4.6), cam, ff, None, size=0.22, tail=-1)
+    K.camera(1, C.n, cam, (1.3, 4.2, 3.4), (0.2, 12.4, 3.1), lens=30)
 
 
 def s22(C):
@@ -652,7 +653,7 @@ def s22(C):
     S.snake((0, -0.45, 0.65), rot=R(90), s=0.9).parent = gs.hip
     gs.key(1, armL=-70, armR=-70, armLz=-50, armRz=-50)
     cam = (0.6, -5.0, 3.2)
-    words = (("Sunshine", (-3.6, 5.2, 4.3)), ("Sausages", (0.4, 6.8, 4.5)), ("Seriously", (3.4, 3.2, 4.1)))
+    words = (("Sunshine", (-2.0, 5.2, 4.6)), ("Sausages", (0.4, 6.8, 4.5)), ("Seriously", (2.2, 3.2, 4.0)))
     for k, (wd, loc) in enumerate(words):
         S.bubble([wd.upper() + "!"], loc, cam, C.w(wd), None, size=0.34, tail=-1 if k % 2 == 0 else 1,
                  color=("#fff3bf", "#ffe3e3", "#d3f9d8")[k])
@@ -666,22 +667,22 @@ def s23(C):
     m = podium_mayor(face="sly")
     backs_crowd(n=10, f1=C.n, face="happy")
     fb = C.w("banned")
-    S.falling_banner((-3.9, 12.3, 4.7), fb - 4, "poster_nop.png", W=2.0)
+    S.falling_banner(BANNER, fb - 4, "poster_nop.png", W=2.0)
     m.face_seq([(0, "smile"), (C.w("smiled"), "sly"), (fb, "evil")])
     m.key(fb, armL=0, armLz=4)
     m.key(fb + 6, armL=-120, armLz=10)
-    K.camera(1, C.n, (-0.6, 3.5, 2.5), (-0.9, 7.6, 3.0), (-0.6, 12.4, 3.0), (-1.4, 12.3, 3.4), lens=30)
+    K.camera(1, C.n, (-1.0, 2.8, 3.5), (-1.0, 4.0, 3.6), (-0.8, 12.3, 3.6), (-1.0, 12.3, 3.9), lens=26)
 
 
 def s24(C):
     S.town_square(seed=5, poster=None)
     m = podium_mayor(face="evil")
-    S.falling_banner((-3.9, 12.3, 4.7), -10, "poster_nop.png", W=2.0)
+    S.falling_banner(BANNER, -10, "poster_nop.png", W=2.0)
     backs_crowd(n=10, f1=2, face="deadpan")
-    tw = S.tumbleweed((12, 3.0, PL + 0.6), s=1.0)
+    tw = S.tumbleweed((4.5, 1.2, PL + 0.6), s=1.0)
     for f in range(1, C.n + 1, 2):
         u = f / C.n
-        tw.location = (12 - 26 * u, 3.0, PL + 0.6 + abs(math.sin(u * 9)) * 0.8)
+        tw.location = (4.5 - 9.0 * u, 1.2, PL + 0.6 + abs(math.sin(u * 7)) * 0.6)
         tw.rotation_euler = (0, -u * 18, 0)
         tw.keyframe_insert("location", frame=f)
         tw.keyframe_insert("rotation_euler", frame=f)
@@ -690,16 +691,16 @@ def s24(C):
 
 def s25(C):
     S.town_square(seed=5, poster=None)
-    S.falling_banner((-3.9, 12.3, 4.7), -10, "poster_nop.png", W=2.0)
+    S.falling_banner(BANNER, -10, "poster_nop.png", W=2.0)
     b = P.char("boy", (0.6, 2.0, PL), 0, P.CROWD[0], face="worried", scale=0.65)
     pz = S.pizza_slice(b.arms[1], (0, -0.12, -0.95), s=1.0)
     pz.rotation_euler = (R(-60), 0, 0)
-    b.key(1, armR=-80, armRz=-30)
+    b.key(1, armR=-95, armRz=0, body=-22, head=22)
     talk(b, C, moods=((0, "nervous", "worried"),), f0=C.w("can"))
-    cam = (0.75, 0.25, 1.45)
-    S.bubble(["CAN I HAVE", "A FIZZA?"], (0.25, 1.9, 2.25), cam, C.w("can"), None, size=0.075, tail=1,
+    cam = (0.8, -0.4, 1.6)
+    S.bubble(["CAN I HAVE", "A FIZZA?"], (0.3, 1.9, 2.3), cam, C.w("can"), None, size=0.08, tail=1,
              txt="#868e96")
-    K.camera(1, C.n, cam, (0.72, 0.45, 1.45), (0.6, 2.0, 1.35), lens=34)
+    K.camera(1, C.n, cam, (0.78, -0.1, 1.6), (0.55, 2.0, 1.55), lens=34)
 
 
 def s26(C):
@@ -726,7 +727,7 @@ P_SIGNS = [("FREE THE F",), ("WE WANT", "FIZZA!"), ("FENCILS?!",), None, ("GIVE 
 def s27(C):
     S.town_square(seed=5, poster=None)
     K.SUN_FROM = SIDE_SUN
-    S.falling_banner((-3.9, 12.3, 4.7), -10, "poster_nop.png", W=2.0)
+    S.falling_banner(BANNER, -10, "poster_nop.png", W=2.0)
     m = podium_mayor(face="nervous")
     fp = C.w("panicked")
     ff = C.w("Fine")
@@ -735,10 +736,10 @@ def s27(C):
     for f in range(fp + 6, C.n, 4):
         m.key(f, hipz=0.1 if (f // 4) % 2 else 0.0, armLz=-25 + (10 if (f // 4) % 2 else 0))
     m.face_seq([(0, "nervous"), (fp, "scream"), (ff, "nervous")])
-    march_crowd(C, P_SIGNS, seed=4, y0=8.5, march=(0, 6.0), face="determined")
+    march_crowd(C, P_SIGNS, seed=4, n=18, y0=-7.0, march=(0, 6.0), face="determined")
     cam2 = (1.4, 6.2, 2.6)
-    S.bubble(["FINE! WE GO BACK", "TO THE OLD RULE!"], (1.2, 12.0, 4.7), cam2, ff, None, size=0.24, tail=-1)
-    c1 = K.camera(1, fp, (2.0, 13.8, 4.6), (2.4, 13.4, 4.8), (0.0, 2.0, 1.8), (0, 1.0, 1.6), lens=24)
+    S.bubble(["FINE! WE GO BACK", "TO THE OLD RULE!"], (0.4, 12.0, 4.7), cam2, ff, None, size=0.22, tail=-1)
+    c1 = K.camera(1, fp, (2.2, 10.2, 4.2), (2.5, 9.8, 4.4), (0.0, 0.0, 1.6), (0.0, 2.0, 1.6), lens=28)
     c2 = K.camera(fp, C.n, cam2, (1.2, 7.0, 2.7), (0.0, 12.4, 3.0), lens=28)
     cams((1, c1), (fp, c2))
 
@@ -746,7 +747,7 @@ def s27(C):
 def s28(C):
     S.town_square(seed=5, poster=None)
     K.SUN_FROM = SIDE_SUN
-    S.falling_banner((-3.9, 12.3, 4.7), -10, "poster_nop.png", W=2.0)
+    S.falling_banner(BANNER, -10, "poster_nop.png", W=2.0)
     m = podium_mayor(face="deadpan")
     r = ruby((1.0, 6.0, PL), 180, face="determined")
     talk(r, C, moods=((0, "happy", "determined"),), f1=C.w("The") - 2)
@@ -755,10 +756,10 @@ def s28(C):
     camr = (1.2, 8.6, 2.3)
     S.bubble(["WAIT. WHICH ONE?"], (0.5, 6.1, 3.35), camr, 2, None, size=0.16, tail=1)
     m.face_seq([(0, "deadpan")])
-    camm = (0.25, 9.7, 2.6)
-    S.bubble(["THE FIRTHT ONE."], (0.9, 12.3, 3.85), camm, ft, None, size=0.16, tail=-1)
+    camm = (0.4, 8.6, 2.7)
+    S.bubble(["THE", "FIRTHT ONE."], (0.55, 12.3, 4.2), camm, ft, None, size=0.15, tail=-1)
     c1 = K.camera(1, ft, camr, (1.15, 8.4, 2.3), (1.0, 6.0, 2.15), lens=32)
-    c2 = K.camera(ft, C.n, camm, (0.2, 10.0, 2.6), (0.0, 12.45, 2.95), lens=32)
+    c2 = K.camera(ft, C.n, camm, (0.35, 9.0, 2.7), (0.0, 12.45, 2.95), lens=32)
     cams((1, c1), (ft, c2))
 
 
@@ -769,7 +770,7 @@ def s29(C):
     wk.key(1, z=PL + 1.6, armR=-150, armRz=-30)
     for f in range(1, 16, 4):
         wk.key(f, armR=-150 if (f // 4) % 2 else -120)
-    r = ruby((-2.6, 4.2, PL), 0, face="deadpan")
+    r = ruby((-4.4, 3.6, PL), 0, face="deadpan")
     r.key(1, armR=-158, armRz=-38, headx=10)
     a, tg = S.fill_pose(pb, SEAM_FILL, SEAM_LENS)
     K.camera(1, C.n, (-5.0, -2.4, 3.2), a, (-6.0, 8.0, 3.6), tg, lens=SEAM_LENS)
