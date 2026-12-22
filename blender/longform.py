@@ -1,5 +1,5 @@
 """Long-form compilations: merge the 7 vertical 'In this town' shorts into two 16:9 videos.
-usage: python longform.py [part1|part2|all] [--test SECONDS] [--thumbs]
+usage: python longform.py [part1|part2|mix1|mix2|mix3|all|mixes] [--test SECONDS] [--thumbs]
   -> out/longform/in_this_town_long_part1.mp4 / _part2.mp4, chapters_part*.txt, thumbnail_long_part*.jpg
 
 Each episode: the vertical video sits in the middle of a 1920x1080 frame over a blurred, darkened copy of
@@ -50,6 +50,18 @@ PARTS = {
                   outro_bg=("ctrl/in_this_town_control_LOOP.mp4", 20.0)),
     "part2": dict(eps=[5, 6, 7], next="WATCH PART 1", thumb_line="IT GETS WEIRDER", badge="PART 2",
                   outro_bg=("party/in_this_town_party_LOOP.mp4", 96.0)),
+    # three more long videos, each a different mix of four stories (numbered STORY 1-4 inside each video),
+    # each with its own colours and a 3 s opening hook made from its thumbnail
+    "mix1": dict(eps=[5, 1, 3, 6], label="STORY", next="WATCH MORE", thumb_line="WEIRDEST RULES EVER",
+                 badge="4 STORIES", intro=True, accent=PINK, bar=YELLOW, thumb_color=YELLOW,
+                 badge_color=(224, 49, 49), outro_bg=("snake/in_this_town_letter_S_LOOP.mp4", 30.0)),
+    "mix2": dict(eps=[2, 4, 6, 7], label="STORY", next="WATCH MORE", thumb_line="RUBY VS THE WHOLE TOWN",
+                 badge="4 STORIES", intro=True, accent=(66, 232, 255), bar=PINK, thumb_color=(66, 232, 255),
+                 badge_color=(124, 58, 237), outro_bg=("gta/in_this_town_gta_LOOP.mp4", 40.0)),
+    "mix3": dict(eps=[7, 5, 4, 3], label="STORY", next="WATCH MORE", thumb_line="WOULD YOU SURVIVE?",
+                 badge="4 STORIES", intro=True, accent=(124, 255, 107), bar=(66, 232, 255),
+                 thumb_color=(124, 255, 107), badge_color=(47, 158, 68),
+                 outro_bg=("luck/in_this_town_luck_LOOP.mp4", 50.0)),
 }
 ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "24",
        "-video_track_timescale", "12288", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
@@ -96,6 +108,14 @@ def draw_center(d, cx, y, txt, sz, fill, maxw, stroke=0, gap=1.12):
     while max(d.textlength(l, font=f) for l in lines) > maxw:
         sz *= 0.94
         lines, f = wrap(d, txt, sz, maxw)
+    if len(lines) > 1:   # balance the lines so no single word is left alone on the last one
+        w = maxw
+        while w > 100:
+            l2, _ = wrap(d, txt, sz, w - 10)
+            if len(l2) > len(lines) or max(d.textlength(l, font=f) for l in l2) > w - 10:
+                break
+            w -= 10
+            lines = l2
     for l in lines:
         d.text((cx - d.textlength(l, font=f) / 2, y), l, font=f, fill=fill,
                stroke_width=stroke, stroke_fill=(0, 0, 0))
@@ -126,27 +146,27 @@ def blur_bg(png, dark=0.5):
     return ImageEnhance.Brightness(im).enhance(dark)
 
 
-def side_overlay(ep, path):
+def side_overlay(ep, path, label=None, accent=YELLOW):
     """Transparent 1920x1080 layer: episode name on the left, series name on the right."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cx = FG_X / 2
-    y = draw_center(d, cx, 360, f"EPISODE {ep['n']}", 66, YELLOW, 540, stroke=5)
+    y = draw_center(d, cx, 360, label or f"EPISODE {ep['n']}", 66, accent, 540, stroke=5)
     y = draw_center(d, cx, y + 28, "In this town,", 46, WHITE, 540, stroke=4)
     draw_center(d, cx, y + 6, ep["title"].replace("...", "…"), 54, WHITE, 580, stroke=5)
     cx = FG_X + FG_W + (W - FG_X - FG_W) / 2
     y = 330
     for word in ("IN", "THIS", "TOWN…"):
         y = draw_center(d, cx, y, word, 120, WHITE, 560, stroke=7, gap=1.08)
-    draw_center(d, cx, y + 24, "a 3D animated story", 40, YELLOW, 560, stroke=4)
+    draw_center(d, cx, y + 24, "a 3D animated story", 40, accent, 560, stroke=4)
     im.save(path)
 
 
-def card_png(ep, frame_png, path):
+def card_png(ep, frame_png, path, label=None, accent=YELLOW, bar=PINK):
     im = blur_bg(frame_png, 0.42)
     d = ImageDraw.Draw(im)
-    y = draw_center(d, W / 2, 300, f"EPISODE {ep['n']}", 120, YELLOW, 1500, stroke=8)
-    d.rectangle([W / 2 - 160, y + 22, W / 2 + 160, y + 32], fill=PINK)
+    y = draw_center(d, W / 2, 300, label or f"EPISODE {ep['n']}", 120, accent, 1500, stroke=8)
+    d.rectangle([W / 2 - 160, y + 22, W / 2 + 160, y + 32], fill=bar)
     y = draw_center(d, W / 2, y + 70, "IN THIS TOWN…", 78, WHITE, 1600, stroke=6)
     draw_center(d, W / 2, y + 16, ep["title"].replace("...", "…"), 112, WHITE, 1640, stroke=8)
     im.save(path)
@@ -166,9 +186,21 @@ def outro_png(part, frame_png, path):
     ImageDraw.Draw(ov).rectangle([bx0, by0, bx1, by1], fill=(0, 0, 0, 110))
     im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
     d = ImageDraw.Draw(im)
-    d.rectangle([bx0, by0, bx1, by1], outline=YELLOW, width=8)
-    draw_center(d, (bx0 + bx1) / 2, by1 + 30, PARTS[part]["next"] + " →", 58, YELLOW, 800, stroke=5)
+    acc = PARTS[part].get("accent", YELLOW)
+    d.rectangle([bx0, by0, bx1, by1], outline=acc, width=8)
+    draw_center(d, (bx0 + bx1) / 2, by1 + 30, PARTS[part]["next"] + " →", 58, acc, 800, stroke=5)
     im.save(path)
+
+
+def intro_video(part, out, dur=3.0):
+    """Opening hook: the compilation's own thumbnail, slowly zooming in, with a whoosh."""
+    thumb = os.path.join(LF, f"thumbnail_long_{part}.jpg")
+    fr = int(dur * 24)
+    fc = (f"[0:v]scale=3840:2160,zoompan=z='1+0.07*on/{fr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+          f":d={fr}:s=1920x1080:fps=24,format=yuv420p,fade=t=out:st={dur - 0.3:.3f}:d=0.3[v];"
+          f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-3dB,apad,atrim=0:{dur:.3f}[a]")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", thumb, "-i", WHOOSH, "-filter_complex", fc,
+         "-map", "[v]", "-map", "[a]", "-t", f"{dur}"] + ENC + [out])
 
 
 def still_video(png, out, dur, audio=None, music=None):
@@ -186,13 +218,13 @@ def still_video(png, out, dur, audio=None, music=None):
     run(cmd)
 
 
-def episode_video(ep, out, test=None):
+def episode_video(ep, out, test=None, tag="", label=None, accent=YELLOW):
     src = os.path.join(OUT, ep["src"])
     tail = ep["tail"]
     T = duration(src) + tail
     gain = TARGET_LUFS - lufs(src)
-    side = os.path.join(LF, f"side_ep{ep['n']}.png")
-    side_overlay(ep, side)
+    side = os.path.join(LF, f"side_ep{ep['n']}{tag}.png")
+    side_overlay(ep, side, label, accent)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", src]
     if tail:
         cmd += ["-t", f"{tail}", "-i", src]
@@ -223,19 +255,28 @@ def episode_video(ep, out, test=None):
 def build(part, test=None):
     os.makedirs(LF, exist_ok=True)
     P = PARTS[part]
+    acc, bar = P.get("accent", YELLOW), P.get("bar", PINK)
     segs, chapters, t = [], [], 0.0
-    for n in P["eps"]:
+    if P.get("intro"):
+        thumbnail(part)
+        imp4 = os.path.join(LF, f"seg_{part}_intro.mp4")
+        intro_video(part, imp4)
+        segs.append(imp4)
+        t += duration(imp4)
+    for i, n in enumerate(P["eps"]):
         ep = EPS[n - 1]
+        num = i + 1 if P.get("label") == "STORY" else n
+        label = f"{P.get('label', 'EPISODE')} {num}"
         src = os.path.join(OUT, ep["src"])
         fr = os.path.join(LF, f"frame_ep{n}.png")
         grab(src, 6.0, fr)
-        cpng = os.path.join(LF, f"card_ep{n}.png")
-        card_png(ep, fr, cpng)
-        cmp4 = os.path.join(LF, f"seg_card{n}.mp4")
+        cpng = os.path.join(LF, f"card_{part}_{i + 1}.png")
+        card_png(ep, fr, cpng, label, acc, bar)
+        cmp4 = os.path.join(LF, f"seg_{part}_card{i + 1}.mp4")
         still_video(cpng, cmp4, CARD, audio=WHOOSH)
-        emp4 = os.path.join(LF, f"seg_ep{n}.mp4")
-        episode_video(ep, emp4, test)
-        chapters.append((t, f"Episode {n}: In This Town, {ep['title'].replace('...', '…')}"))
+        emp4 = os.path.join(LF, f"seg_{part}_ep{i + 1}.mp4")
+        episode_video(ep, emp4, test, tag=f"_{part}", label=label, accent=acc)
+        chapters.append((0.0 if i == 0 else t, f"{label.title()}: In This Town, {ep['title'].replace('...', '…')}"))
         for s in (cmp4, emp4):
             segs.append(s)
             t += duration(s)
@@ -291,12 +332,13 @@ def thumbnail(part):
         x = int(i * pw)
         d.rectangle([x - 4, 0, x + 4, TH], fill=(0, 0, 0))
     one_line(d, TW / 2, 18, "IN THIS TOWN…", 104, WHITE, 1200, 9)
-    one_line(d, TW / 2, TH - 140, P["thumb_line"], 112, YELLOW, 1230, 10)
-    bw, bh = 250, 86
-    bx, by = TW - bw - 26, 150
-    d.rounded_rectangle([bx, by, bx + bw, by + bh], 18, fill=(224, 49, 49), outline=(0, 0, 0), width=6)
+    one_line(d, TW / 2, TH - 140, P["thumb_line"], 112, P.get("thumb_color", YELLOW), 1230, 10)
     f = font(58)
     tw = d.textlength(P["badge"], font=f)
+    bw, bh = int(tw + 56), 86
+    bx, by = TW - bw - 26, 150
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], 18, fill=P.get("badge_color", (224, 49, 49)),
+                        outline=(0, 0, 0), width=6)
     d.text((bx + (bw - tw) / 2, by + 10), P["badge"], font=f, fill=WHITE)
     out = os.path.join(LF, f"thumbnail_long_{part}.jpg")
     im.save(out, quality=93)
@@ -304,8 +346,8 @@ def thumbnail(part):
 
 
 if __name__ == "__main__":
-    which = [a for a in sys.argv[1:] if a in ("part1", "part2", "all")] or ["all"]
-    parts = ["part1", "part2"] if which[0] == "all" else which
+    which = [a for a in sys.argv[1:] if a in PARTS or a in ("all", "mixes")] or ["all"]
+    parts = {"all": ["part1", "part2"], "mixes": ["mix1", "mix2", "mix3"]}.get(which[0], which)
     test = float(sys.argv[sys.argv.index("--test") + 1]) if "--test" in sys.argv else None
     for p in parts:
         if "--thumbs" in sys.argv:
