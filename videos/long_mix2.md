@@ -1,7 +1,7 @@
 # Long-form mix 2: Ruby vs The Whole Town (4 stories)
 
 **File (on your PC, not in GitHub):** `in_this_town_long_mix2.mp4`
-**Length:** 8:22 · **1920×1080 (16:9)** · 24 fps · loudness matched (−14 LUFS)
+**Length:** 8:23 · **1920×1080 (16:9)** · 24 fps · loudness matched (−14 LUFS)
 **Thumbnail:** `thumbnail_long_mix2.jpg` (1280×720)
 **Look:** cyan accents. The stories inside are numbered **STORY 1–4**.
 **Made with:** `blender/longform.py mix2`
@@ -13,8 +13,8 @@
 | 0:00 | 3-second opening hook, then **Story 1: Everyone Plays GTA 6… Except Me** |
 | 1:50 | **Story 2: YOU Control Everything** |
 | 4:02 | **Story 3: Saying "Huss" Is Forbidden** |
-| 6:20 | **Story 4: Everybody Goes Out Partying… Except Me** (the big comeback) |
-| 8:12 | Outro, 10 seconds, with space for the end-screen buttons |
+| 6:21 | **Story 4: Everybody Goes Out Partying… Except Me** (the big comeback) |
+| 8:13 | Outro, 10 seconds, with space for the end-screen buttons |
 
 The order builds up to Ruby winning the championship, so this one ends on the most satisfying payoff.
 
@@ -48,7 +48,7 @@ Other options to test:
 > 0:00 Story 1: In This Town, Everyone Plays GTA 6… Except Me
 > 1:50 Story 2: In This Town, YOU Control Everything
 > 4:02 Story 3: In This Town, Saying "Huss" Is Forbidden
-> 6:20 Story 4: In This Town, Everybody Goes Out Partying… Except Me
+> 6:21 Story 4: In This Town, Everybody Goes Out Partying… Except Me
 >
 > #inthistown #animation #animatedstory #3danimation #funnyanimation #storytime #comedy #underdog
 
@@ -69,7 +69,7 @@ in this town, in this town compilation, ruby vs the whole town, underdog story a
 ## Posting notes
 
 - **Format:** upload it as a normal video. It's 16:9 and over 8 minutes, so YouTube can show mid-roll ads.
-- **End screen:** in the last 10 seconds (from 8:12):
+- **End screen:** in the last 10 seconds (from 8:13):
   - put a **Subscribe** element on the white circle
   - put a **Video / Playlist** element on the cyan box ("WATCH MORE →")
 - **Pinned comment idea:** "Who's your favorite underdog? 😤🏀"
