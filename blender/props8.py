@@ -226,6 +226,8 @@ def jet(loc, rot=0.0, color="#ff5d8f"):
         prim("cyl", "jtyre", (gx, gy, -1.5), (0.22, 0.22, 0.1), mat(hexc("#212529"), 0.7), r, rot=(0, R(90), 0), vertices=16)
     t = text("RUBY AIR", (0.97, 2.4, 0.0), 0.42, pm, rot=(R(90), 0, R(90)), extrude=0.01, parent=r)
     t.data.font = U.bold_font()
+    t2 = text("RUBY AIR", (-0.97, 2.4, 0.0), 0.42, pm, rot=(R(90), 0, R(-90)), extrude=0.01, parent=r)
+    t2.data.font = U.bold_font()
     box("jdoor", (0.05, 0.75, 1.3), (-0.96, -3.0, -0.1), mat(hexc("#e9ecef"), 0.4), 0.02, r)
     sm = mat(hexc("#ced4da"), 0.5, metal=0.3)
     for k in range(5):
@@ -362,8 +364,12 @@ def hall_chest(open_f=None, glow_light=True):
 def sunset():
     w = bpy.context.scene.world
     nt = w.node_tree
-    ramps = [n for n in nt.nodes if n.bl_idname == "ShaderNodeValToRGB"]
+    ramps = [n for n in nt.nodes if n.bl_idname == "ShaderNodeValToRGB" and n.inputs["Fac"].is_linked
+             and n.inputs["Fac"].links[0].from_node.bl_idname == "ShaderNodeSeparateXYZ"]
     ramp = ramps[0]
+    for n in nt.nodes:
+        if n.bl_idname == "ShaderNodeBackground" and not n.inputs["Color"].is_linked:
+            n.inputs["Color"].default_value = (*hexc("#ffd2b0"), 1)
     ramp.color_ramp.elements[0].color = (*hexc("#ffb36b"), 1)
     ramp.color_ramp.elements[1].color = (*hexc("#7048e8"), 1)
     ramp.color_ramp.elements[1].position = 0.7
@@ -406,3 +412,43 @@ def chest_pile(center, n=24, seed=4, socks=True, spread=2.4, layers=3):
                 lying_sock((x + rnd.uniform(-0.6, 0.6), y + rnd.uniform(-0.6, 0.6), L * 0.55 + 0.62),
                            SOCKS[k % len(SOCKS)], rnd.uniform(0, 360), 1.0)
             k += 1
+
+
+def pigeon(loc, rot=0.0, s=1.0, path=None, flap=None, scared=True):
+    """Chunky pigeon, beak toward local -y. path=[(frame, loc)] flies it (wings flap from flap=(f0, f1), then freeze)."""
+    r = empty("pigeon", loc)
+    r.rotation_euler = (0, 0, R(rot))
+    r.scale = (s,) * 3
+    g = mat(hexc("#868e96"), 0.7)
+    dg = mat(hexc("#5c677d"), 0.7)
+    prim("sphere", "pgb", (0, 0, 0), (0.22, 0.34, 0.2), g, r, segments=16, ring_count=10)
+    prim("sphere", "pgh", (0, -0.3, 0.2), (0.14, 0.14, 0.14), dg, r, segments=14, ring_count=10)
+    prim("torus", "pgn", (0, -0.24, 0.1), (0.13, 0.13, 0.08), mat(hexc("#2b9e8f"), 0.4), r, major_radius=1.0, minor_radius=0.35)
+    prim("cone", "pgk", (0, -0.47, 0.18), (0.04, 0.04, 0.08), mat(hexc("#ff922b"), 0.5), r, rot=(R(90), 0, 0), vertices=8)
+    ew = mat(hexc("#ffffff"), 0.4)
+    ek = mat(hexc("#111111"), 0.3)
+    er = 0.06 if scared else 0.04
+    for sx in (-0.08, 0.08):
+        prim("sphere", "pge", (sx, -0.41, 0.25), (er, er * 0.6, er), ew, r, segments=10, ring_count=8)
+        prim("sphere", "pgp", (sx, -0.45, 0.25), (0.022, 0.02, 0.022), ek, r, segments=8, ring_count=6)
+    box("pgt", (0.18, 0.24, 0.04), (0, 0.4, 0.04), dg, 0.02, r)
+    om = mat(hexc("#ff922b"), 0.5)
+    for sx in (-0.07, 0.07):
+        box("pgf", (0.04, 0.1, 0.12), (sx, -0.02, -0.24), om, 0.01, r)
+    wings = []
+    for sx in (-1, 1):
+        h = empty("pgwh", (sx * 0.16, 0.02, 0.1), r)
+        box("pgw", (0.46, 0.26, 0.04), (sx * 0.23, 0, 0), dg, 0.02, h)
+        wings.append((h, sx))
+    if path:
+        for f, p in path:
+            r.location = p
+            r.keyframe_insert("location", frame=f)
+    if flap:
+        f0, f1 = flap
+        for f in range(f0, f1 + 1, 3):
+            a = 40 if (f // 3) % 2 else -25
+            for h, sx in wings:
+                h.rotation_euler = (0, R(-a * sx), 0)
+                h.keyframe_insert("rotation_euler", frame=f)
+    return r

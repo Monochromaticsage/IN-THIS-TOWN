@@ -123,15 +123,19 @@ def screen_num(path, n):
     im.save(path)
 
 
-def screen_stats(path):
+def screen_stats(path, show=3, vals=("5,000,000", "4,000,000", "NOPE")):
     im, d, W, H = base(21)
     ctext(d, W, 150, "LIVE COUNTER", 90, PINK, stroke=6, sfill=(10, 12, 40))
-    rows = (("CHESTS OPENED", "5,000,000", WHITE), ("SOCKS FOUND", "4,000,000", GOLD), ("DIAMOND TOKEN", "NOPE", RED))
+    rows = (("CHESTS OPENED", vals[0], WHITE), ("SOCKS FOUND", vals[1], GOLD), ("DIAMOND TOKEN", vals[2], RED))
     y = 400
-    for lab, val, col in rows:
+    for k, (lab, val, col) in enumerate(rows):
+        if k >= show:
+            d.rounded_rectangle([90, y - 20, W - 90, y + 380], 40, fill=(22, 30, 76), outline=(40, 60, 120), width=6)
+            y += 460
+            continue
         d.rounded_rectangle([90, y - 20, W - 90, y + 380], 40, fill=(28, 40, 96), outline=CYAN, width=6)
         ctext(d, W, y + 20, lab, 80, CYAN)
-        ctext(d, W, y + 150, val, 170 if val != "NOPE" else 200, col, stroke=6, sfill=(10, 12, 40))
+        ctext(d, W, y + (175 if len(val) > 10 else 150), val, 110 if len(val) > 10 else 158 if len(val) > 6 else 150 if len(val) > 4 else 200, col, stroke=6, sfill=(10, 12, 40))
         y += 460
     im.save(path)
 
@@ -186,6 +190,11 @@ if __name__ == "__main__":
     for n in (3, 2, 1):
         screen_num(os.path.join(TEX, f"screen_{n}.png"), n)
     screen_stats(os.path.join(TEX, "screen_stats.png"))
+    for k in (1, 2):
+        screen_stats(os.path.join(TEX, f"screen_stats{k}.png"), show=k)
+    counts = (("1,204,551", "980,112"), ("2,318,904", "1,870,436"), ("3,507,112", "2,811,905"), ("4,410,298", "3,529,377"))
+    for i, (a, b) in enumerate(counts):
+        screen_stats(os.path.join(TEX, f"screen_count{i}.png"), vals=(a, b, "SEARCHING..."))
     screen_left(os.path.join(TEX, "screen_left.png"))
     screen_winner(os.path.join(TEX, "screen_winner.png"))
     homework(os.path.join(TEX, "homework_aplus.png"))
