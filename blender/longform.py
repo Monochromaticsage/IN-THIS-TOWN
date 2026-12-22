@@ -62,6 +62,10 @@ PARTS = {
                  badge="4 STORIES", intro=True, accent=(124, 255, 107), bar=(66, 232, 255),
                  thumb_color=(124, 255, 107), badge_color=(47, 158, 68),
                  outro_bg=("luck/in_this_town_luck_LOOP.mp4", 50.0)),
+    # the whole first season in one video, episodes 1-7 in order
+    "all7": dict(eps=[1, 2, 3, 4, 5, 6, 7], next="WATCH MORE", thumb_line="ALL 7 STORIES", badge="SEASON 1",
+                 intro=True, accent=YELLOW, bar=PINK, thumb_color=YELLOW, badge_color=(224, 49, 49),
+                 outro_bg=("huss/in_this_town_huss_LOOP.mp4", 60.0)),
 }
 ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "24",
        "-video_track_timescale", "12288", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
