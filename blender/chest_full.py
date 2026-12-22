@@ -109,7 +109,7 @@ def sit(c, f=1, hipz=-0.27):
 
 def crouch(c, f=1):
     """Kneeling in front of something low (a chest)."""
-    c.key(f, hipz=-0.42, legL=-75, legR=-20, lean=12)
+    c.key(f, hipz=-0.25, legL=-45, legR=-10, lean=16)
 
 
 def pop(txt, loc, f, cam, size=0.5, color="#ffd43b", f_end=None, rise=0.3):
@@ -236,8 +236,8 @@ def c02(C):
             ii = 3 + i + (9 if side > 0 else 0)
             H = 3.2 * (1 + (ii % 3 == 0))
             if rnd.random() < 0.55:
-                spots.append(((x + rnd.uniform(-0.8, 0.8), yy, H + 1.45), rnd.uniform(-30, 30), 1.1))
-            spots.append(((x + rnd.uniform(-1.5, 1.5), side * rnd.uniform(4.6, 6.0), 0), rnd.uniform(0, 360), 0.95))
+                spots.append(((x + rnd.uniform(-0.8, 0.8), yy, H + 1.4), rnd.uniform(-30, 30), 1.5))
+            spots.append(((x + rnd.uniform(-1.5, 1.5), side * rnd.uniform(4.6, 6.0), 0), rnd.uniform(0, 360), 1.4))
     for x, side in ((-12, -1), (9, 1), (20, -1)):
         spots.append(((x, side * 2.55, 1.72), 90, 0.9))
     for x in (-17.6, -3.6, 10.4, 24.4):
@@ -246,7 +246,7 @@ def c02(C):
         E.chest(p, rot, s)
         if k % 3 == 0:
             chest_sparkle(p, 1, C.n, seed=k)
-    K.camera(1, C.n, (-15.0, -17.0, 13.5), (-3.0, -16.0, 12.0), (-6.0, 4.0, 1.5), (6.0, 4.0, 1.5), lens=24)
+    K.camera(1, C.n, (-17.0, -3.0, 11.0), (-9.0, -3.5, 10.0), (-2.0, 3.0, 0.5), (6.0, 3.0, 0.5), lens=24)
 
 
 def c03(C):
@@ -282,8 +282,8 @@ def c04(C):
         r.key(f + 12, armL=-110, armR=-110, armLz=28, armRz=28, headtilt=-8, body=-4)
     U.sparkles((0, 1.7, 2.6), 1, C.n + 5, n=16, area=(1.8, 0.4, 1.2), seed=4)
     cam = (0.0, -2.6, 2.1)
-    pop("ANYTHING!", (-0.55, 1.2, 3.0), C.w("anything"), cam, 0.32, "#63e6ff")
-    pop("FOREVER!", (0.55, 1.2, 2.55), C.w("Forever"), cam, 0.34, "#ffd43b")
+    pop("ANYTHING!", (0.0, 1.0, 2.95), C.w("anything"), cam, 0.2, "#63e6ff", f_end=C.w("Forever"), rise=0.1)
+    pop("FOREVER!", (0.0, 1.0, 2.95), C.w("Forever"), cam, 0.22, "#ffd43b", rise=0.1)
     K.camera(1, C.n, cam, (0.0, -1.7, 2.0), (0, 2.0, 2.0), (0, 2.0, 2.05), lens=35)
 
 
@@ -301,7 +301,7 @@ def c05(C):
     r.key(ff + 3, armL=150, armR=150, armLz=35, armRz=35, hipz=0.1)
     r.key(ff + 8, armL=145, armR=145, armLz=30, armRz=30, hipz=0)
     cam = (2.0, -7.0, 1.4)
-    pop("FREE!", (0.0, 1.6, 3.7), ff, cam, 0.9, "#40c057")
+    pop("FREE!", (0.0, 0.0, 3.3), ff, cam, 1.3, "#40c057", rise=0.2)
     K.camera(1, C.n, cam, (1.6, -5.6, 1.3), (0, 8, 3.5), (0, 8, 3.2), lens=24)
 
 
@@ -321,9 +321,9 @@ def c06(C):
     talk(r, C, moods=((0, "sly", "smile"), (ff, "happy", "happy")))
     r.wave(1, ff - 2)
     r.key(ff + 2, armR=150, armRz=30, armL=150, armLz=30)
-    cam = (5.4, -5.2, 1.6)
-    pop("FREE!", (2.2, 0.6, 3.4), ff, cam, 0.7, "#40c057")
-    K.camera(1, C.n, cam, (4.8, -4.4, 1.5), (2.0, 4.0, 1.8), (2.2, 4.0, 1.7), lens=26)
+    cam = (2.0, -6.5, 1.6)
+    pop("FREE!", (3.5, 0.6, 3.5), ff, cam, 0.7, "#40c057")
+    K.camera(1, C.n, cam, (1.6, -5.8, 1.6), (1.5, 4.0, 2.2), (1.3, 4.0, 2.1), lens=22)
 
 
 def c07(C):
@@ -349,7 +349,7 @@ def c07(C):
         K.box("dskl", (0.06, 0.06, 0.8), (sx, 0.15, 0.4), K.mat(K.hexc("#868e96"), 0.4), 0.01)
     hw = E.homework_page((-0.85, 0.1, 1.25), -10, 0.62)
     K.vis(hw, fh)
-    r = ruby((-2.4, 1.4, 0), -20, face="happy")
+    r = ruby((-1.9, 1.4, 0), -20, face="happy")
     fa = C.w("Also")
     talk(r, C, moods=((0, "happy", "smile"), (fa, "wink", "happy")))
     r.key(fa, armR=0, armRz=4)
@@ -357,7 +357,7 @@ def c07(C):
     cam = (0.4, -4.4, 1.9)
     pop("ALSO FREE!", (-0.6, 0.4, 2.65), fa, cam, 0.36, "#40c057")
     pop("A+", (-0.4, -0.1, 1.75), fh + 10, cam, 0.3, "#e03131", rise=0.15)
-    K.camera(1, C.n, cam, (0.1, -3.6, 1.8), (-0.6, 1.4, 1.0), (-0.7, 1.4, 1.05), lens=28)
+    K.camera(1, C.n, cam, (0.1, -3.6, 1.8), (-0.8, 1.4, 1.0), (-0.9, 1.4, 1.05), lens=28)
 
 
 def start_line(f1, crouched=True):
@@ -381,14 +381,14 @@ def c08(C):
     downtown(C.n)
     r, g, nb, others = start_line(C.n)
     talk(r, C, moods=((0, "determined", "determined"),))
-    K.camera(1, C.n, (5.6, 2.6, 1.5), (4.8, 2.1, 1.5), (-0.6, -2.2, 1.3), (-0.4, -2.2, 1.3), lens=24)
+    K.camera(1, C.n, (6.2, 0.4, 1.6), (5.4, 0.0, 1.6), (-0.6, -2.2, 1.3), (-0.4, -2.2, 1.3), lens=24)
 
 
 def c09(C):
     f3, f2, f1 = C.w("Three"), C.w("Two"), C.w("One")
     downtown(C.n, states=(("screen_hunt.png", 0, f3), ("screen_3.png", f3, f2), ("screen_2.png", f2, f1), ("screen_1.png", f1, None)))
     start_line(C.n)
-    K.camera(1, C.n, (0.3, -7.4, 1.6), (0.2, -5.0, 2.2), (0, 10, 3.0), (0, 10, 3.6), lens=28)
+    K.camera(1, C.n, (0.9, -7.4, 3.0), (0.9, -5.2, 3.3), (0, 10, 3.4), (0, 10, 3.6), lens=28)
 
 
 def c10(C):
@@ -441,7 +441,7 @@ def c11(C):
     dv.key(fd + 10, x=6.5, z=-1.6)
     U.splash((6.4, -1.1, 0.5), fd + 9, n=36, height=3.0, spread=2.2)
     cA = K.camera(1, fp, (-3.5, -1.0, 3.2), (-2.6, -1.6, 3.6), (0.0, -9.0, 3.6), (0.3, -9.0, 4.2), lens=26)
-    cB = K.camera(fp, C.n, (3.2, -8.2, 2.4), (3.8, -7.6, 2.2), (6.2, -1.0, 1.2), (6.2, -1.0, 1.0), lens=26)
+    cB = K.camera(fp, C.n, (1.8, -4.4, 2.6), (2.4, -4.0, 2.4), (6.2, -1.0, 1.2), (6.2, -1.0, 1.0), lens=26)
     cams((1, cA), (fp, cB))
 
 
@@ -461,7 +461,7 @@ def c12(C):
     for f in range(1, ff - 4, 10):
         nb.key(f, armL=-70, armR=-50, lean=20)
         nb.key(f + 5, armL=-20, armR=-10, lean=5)
-    keys = E.car_keys(None, (0, 0, 0), 1.0)
+    keys = E.car_keys(None, (0, 0, 0), 2.0)
     keys.parent = nb.arms[1]
     keys.location = (0, 0, -0.95)
     keys.rotation_euler = (R(180), 0, 0)
@@ -496,9 +496,9 @@ def c13(C):
         keyloc(so, ((fo, (x, 0.0, 0.4)), (fo + 8, (x + 0.6, -0.6, 2.4)), (fo + 18, (x + 1.1, -1.4, 0.05))), False)
         keyrot(so, ((fo, (0, 0, 0)), (fo + 18, (300, 120, 60))))
     g.key(t_end + 2, armR=175, armRz=-10, armL=0, lean=0, rot=0)
-    cam = (1.0, -6.6, 1.6)
+    cam = (1.0, -6.6, 2.4)
     pop("CROWBAR!", (xs[-1] + 0.6, -1.4, 3.3), fc + 2, cam, 0.34, "#e03131")
-    K.camera(1, C.n, cam, (2.6, -4.6, 1.8), (-1.0, 0, 0.8), (xs[-1] + 0.9, -0.9, 2.0), lens=26)
+    K.camera(1, C.n, cam, (2.6, -4.6, 2.4), (-1.0, 0, 0.8), (xs[-1] + 0.9, -0.9, 2.0), lens=26)
 
 
 def c14(C):
@@ -516,7 +516,9 @@ def c14(C):
         E.chest((0, -0.7, 0.25 + k * 0.62), 90 + k * 8, 0.9, parent=fk["carriage"])
     cam = (0.0, -7.4, 1.3)
     pop("+1 FORKLIFT", (0.0, -0.8, 3.6), max(2, C.w("forklift") - 2), cam, 0.34, "#ffd43b")
-    K.camera(1, C.n, cam, (0.4, -6.6, 1.3), (-2.0, 0.5, 1.4), (1.6, 0.5, 1.5), lens=28)
+    cm = K.camera(1, C.n, cam, (0.4, -6.6, 1.3), (-6.5, 0.5, 1.4), (3.8, 0.5, 1.5), lens=28)
+    K._linear(cm)
+    K._linear(cm.constraints[0].target)
 
 
 def chest_set(seed=2):
@@ -534,7 +536,7 @@ def c15(C):
     fo = C.w("open")
     fe = C.w("Empty")
     ch = E.chest((0, 0, 0), 0, 1.3, open_f=fo)
-    r = ruby((0, 1.25, 0), 0, face="happy")
+    r = ruby((0, 1.45, 0), 0, face="happy")
     crouch(r)
     r.key(1, armL=-70, armR=-70, armLz=12, armRz=12)
     r.key(fo, armL=-90, armR=-90)
@@ -544,7 +546,7 @@ def c15(C):
     K.vis(tw, fe)
     keyloc(tw, ((fe, (0, 0.0, 0.6)), (fe + 6, (0, -0.6, 0.85)), (fe + 12, (-0.3, -1.2, 0.3)), (C.n + 10, (-1.8, -4.0, 0.3))), False)
     keyrot(tw, ((fe, (0, 0, 0)), (C.n + 10, (-720, 0, 0))))
-    K.camera(1, C.n, (0.9, -2.8, 1.2), (0.6, -2.2, 1.25), (0, 0.6, 1.0), (0, 0.6, 1.1), lens=30)
+    K.camera(1, C.n, (0.8, -2.9, 2.0), (0.5, -2.3, 1.95), (0, 0.5, 1.05), (0, 0.5, 1.15), lens=30)
 
 
 def c16(C):
@@ -555,17 +557,17 @@ def c16(C):
     fs = C.w("sock")
     fo = max(2, fs - 10)
     E.chest((0, 0, 0), 0, 1.3, open_f=fo)
-    r = ruby((0, 1.25, 0), 0, face="happy")
+    r = ruby((0, 1.45, 0), 0, face="happy")
     crouch(r)
     r.key(1, armL=-70, armR=-70, armLz=12, armRz=12)
     r.key(fo + 6, armL=-130, armR=-130, armLz=10, armRz=10)
     r.face_seq([(0, "determined"), (fo + 3, "happy"), (fs + 4, "deadpan")])
-    so = E.sock((0, 0, 0.4), (0, 0, 0), "#ff6b6b", 1.3)
+    so = E.sock((0.3, 0, 0.4), (0, 0, 0), "#ff6b6b", 1.6)
     K.vis(so, fs - 2)
-    keyloc(so, ((fs - 2, (0, 0, 0.4)), (fs + 6, (0, -0.1, 1.5)), (fs + 10, (0, -0.1, 1.38))), False)
+    keyloc(so, ((fs - 2, (0.3, 0, 0.4)), (fs + 6, (0.35, -0.15, 1.2)), (fs + 10, (0.35, -0.15, 1.1))), False)
     keyrot(so, ((fs, (0, 0, -40)), (C.n + 10, (0, 0, 160))))
-    U.sparkles((0, -0.1, 1.6), fs + 2, C.n + 5, n=8, area=(0.8, 0.3, 0.6), seed=6)
-    K.camera(1, C.n, (0.0, -3.0, 1.5), (0.0, -2.2, 1.45), (0, 0.6, 1.1), (0, 0.4, 1.3), lens=30)
+    U.sparkles((0.35, -0.15, 1.5), fs + 2, C.n + 5, n=8, area=(0.8, 0.3, 0.6), seed=6)
+    K.camera(1, C.n, (0.2, -3.0, 2.0), (0.1, -2.3, 1.95), (0, 0.5, 1.1), (0, 0.4, 1.25), lens=30)
 
 
 def c17(C):
@@ -577,7 +579,7 @@ def c17(C):
     fs = C.w("Another")
     fd = C.w("Different")
     E.chest((0.6, 0, 0), 0, 1.3, open_f=fo)
-    r = ruby((0.6, 1.25, 0), 0, face="deadpan")
+    r = ruby((0.6, 1.45, 0), 0, face="deadpan")
     crouch(r)
     red = E.sock((0, 0, 0), (0, 0, 0), "#ff6b6b", 0.8)
     red.parent = r.arms[0]
@@ -585,13 +587,13 @@ def c17(C):
     red.rotation_euler = (R(180), 0, 0)
     r.key(1, armL=-20, armR=-70, armRz=12)
     r.key(fo + 6, armR=-130, armRz=10)
-    blue = E.sock((0.6, 0, 0.4), (0, 0, 0), "#4dabf7", 1.3)
+    blue = E.sock((0.9, 0, 0.4), (0, 0, 0), "#4dabf7", 1.6)
     K.vis(blue, fs - 2)
-    keyloc(blue, ((fs - 2, (0.6, 0, 0.4)), (fs + 6, (0.6, -0.1, 1.5)), (fs + 10, (0.6, -0.1, 1.4))), False)
+    keyloc(blue, ((fs - 2, (0.9, 0, 0.4)), (fs + 6, (0.95, -0.15, 1.2)), (fs + 10, (0.95, -0.15, 1.1))), False)
     r.key(fd, armL=-20, armR=-130)
     r.key(fd + 5, armL=-95, armLz=-10, armR=-130)
     r.face_seq([(0, "deadpan"), (fs + 2, "sad"), (fd + 3, "deadpan")])
-    K.camera(1, C.n, (0.3, -3.2, 1.4), (0.5, -1.9, 1.55), (0.6, 0.6, 1.1), (0.6, 0.6, 1.45), lens=30)
+    K.camera(1, C.n, (0.4, -3.2, 2.0), (0.5, -2.1, 1.9), (0.6, 0.5, 1.1), (0.6, 0.5, 1.35), lens=30)
 
 
 def c18(C):
@@ -627,7 +629,7 @@ def c20(C):
         c = E.person(f"tired{k}", (x, y, 0), rot, k + 2, "sleep")
         sit(c, 1, hipz=-0.62)
         c.key(1, armL=-10, armR=-10, headx=20)
-    K.camera(1, C.n, (-16.0, -12.0, 9.0), (-11.0, -12.5, 8.0), (-4.0, 3.0, 1.0), (3.0, 3.0, 1.0), lens=24)
+    K.camera(1, C.n, (-15.0, -2.5, 7.5), (-10.0, -2.5, 7.0), (-2.0, 2.5, 0.5), (3.0, 2.5, 0.5), lens=24)
 
 
 def c21(C):
@@ -654,11 +656,11 @@ def c22(C):
         c.key(1, armL=-30, armR=-30, armLz=20, armRz=20)
     r = ruby((0.2, -0.4, 0), 180, face="shock")
     # pigeons fly in, then freeze in mid-air on "stop"
-    for k, (p0, p1, rot) in enumerate(((( -6.0, -4.0, 3.6), (-1.2, -4.6, 3.2), -90), ((6.0, -3.0, 4.0), (1.3, -4.2, 3.7), 90),
-                                       ((-4.0, -1.0, 4.8), (0.1, -3.6, 4.2), -110))):
-        E.pigeon(p0, rot, 0.9, path=((1, p0), (fs, p1)), flap=(1, fs))
+    for k, (p0, p1, rot) in enumerate((((-2.0, 3.0, 5.5), (-0.62, -4.3, 3.45), 8), ((2.5, 4.0, 6.0), (0.7, -4.0, 4.2), -10),
+                                       ((0.5, 5.0, 4.5), (0.05, -3.4, 2.75), 0))):
+        E.pigeon(p0, rot, 1.5, path=((1, p0), (fs, p1)), flap=(1, fs))
     cA = K.camera(1, fp, (0.2, 6.5, 2.6), (0.2, 5.8, 2.5), (0, -0.6, 1.6), (0, -0.6, 1.6), lens=26)
-    cB = K.camera(fp, C.n, (0.0, -8.4, 3.6), (0.0, -7.6, 3.7), (0.0, -4.2, 3.7), (0.0, -4.2, 3.7), lens=30)
+    cB = K.camera(fp, C.n, (0.0, -8.4, 3.5), (0.0, -7.8, 3.5), (0.0, -4.0, 3.5), (0.0, -4.0, 3.5), lens=30)
     cams((1, cA), (fp, cB))
 
 
@@ -724,16 +726,16 @@ def c26(C):
     B.bench(0, 3.0, L=3.0)
     ft = C.w("touch")
     fk = C.w("Click")
-    r = ruby((0, 3.6, 0), 180, face="determined")
-    r.walk(1, max(ft - 6, 8), (0.2, 3.6), (-1.0, 9.15), step=8)
+    r = ruby((-0.4, 6.0, 0), 180, face="determined")
+    r.walk(1, max(ft - 6, 8), (-0.4, 6.0), (-1.45, 9.15), step=8)
     r.key(max(ft - 5, 9), rot=180)
     r.key(ft - 2, armR=0, armRz=4)
     r.key(ft + 3, armR=-62, armRz=-14)
     r.face_seq([(0, "determined"), (fk, "shock")])
-    cam = (3.2, 6.6, 1.8)
+    cam = (1.9, 6.6, 1.8)
     pop("CLICK!", (DOOR[0] + 0.6, DOOR[1] - 0.4, DOOR[2] + 1.1), fk, cam, 0.28, "#63e6ff", rise=0.15)
     U.sparkles(DOOR, fk, C.n + 5, n=8, area=(0.4, 0.05, 0.4), seed=5, size=0.05)
-    K.camera(1, C.n, cam, (2.6, 7.6, 1.7), (-0.5, 7.0, 1.6), (-1.0, 9.4, 1.4), lens=28)
+    K.camera(1, C.n, cam, (1.6, 7.4, 1.7), (-0.9, 8.6, 1.4), DOOR, lens=28)
 
 
 def c27(C):
@@ -744,7 +746,7 @@ def c27(C):
     r.key(fo, y=9.1, armR=-62, armRz=-14)
     r.key(fo + 10, y=8.4, armR=0, armRz=4)
     r.shock(fo + 2)
-    K.camera(1, C.n, (0.9, 4.4, 2.3), (0.4, 6.4, 2.0), (-0.3, 12.0, 2.0), (0.0, 16.0, 1.6), lens=28)
+    K.camera(1, C.n, (1.6, 4.0, 2.2), (1.2, 5.6, 2.0), (-0.3, 12.0, 2.0), (0.0, 16.0, 1.6), lens=28)
 
 
 def c28(C):
@@ -808,17 +810,19 @@ def c31(C):
         c.key(fw + k, armL=0, armR=0)
         c.key(fw + k + 5, armL=150, armR=150, armLz=-20, armRz=-20)
     Q.confetti((0, 6, 0.3), fw, C.n + 10, n=70, area=7.0, top=8.0)
-    K.camera(1, C.n, (0.6, -6.8, 2.0), (0.4, -4.4, 2.4), (0, 8, 3.4), (0, 8, 3.8), lens=24)
+    cA = K.camera(1, fw, (0.0, -12.0, 3.0), (0.0, -11.0, 3.2), (0, 10, 7.0), (0, 10, 7.0), lens=18)
+    cB = K.camera(fw, C.n, (0.5, -0.2, 2.0), (0.4, 1.4, 2.2), (0, 8.4, 2.4), (0, 8.4, 2.9), lens=24)
+    cams((1, cA), (fw, cB))
 
 
 def c32(C):
     downtown(C.n, states=(("screen_winner.png", 0, None),), sunset=True)
     fd = C.w("drops")
-    fa = C.w("And")
+    fa = C.w("And", 1)          # "Grandma" also contains "and"
     ff = C.w("forklift")
     g = granny((0, 1.0, 0), 0, face="shock")
-    cb = E.crowbar(g.arms[1], (0, -0.1, -0.9), (R(90), 0, 0))
-    g.key(1, armR=-70, armRz=0, armL=172, armLz=-8)
+    cb = E.crowbar(g.arms[1], (0, -0.1, -0.9), (R(20), 0, 0))
+    g.key(1, armR=-25, armRz=6, armL=172, armLz=-8)
     K.vis(cb, 1, fd)
     p = world_pos(cb, fd)
     cf = E.crowbar(None, tuple(p), (0, R(0), 0))
@@ -835,7 +839,7 @@ def c32(C):
     g.key(ff + 6, armL=40, armLz=10)
     g.face_seq([(0, "shock"), (ff + 6, "sad")])
     dust((0.4, 0.0, 0.2), ff + 7, n=12, r=2.2)
-    cA = K.camera(1, fa, (0.4, -2.3, 1.75), (0.35, -1.9, 1.75), (0.2, 1.0, 1.55), (0.25, 1.0, 1.4), lens=35)
+    cA = K.camera(1, fa, (0.4, -2.6, 1.6), (0.35, -2.2, 1.6), (0.2, 1.0, 1.35), (0.25, 1.0, 1.25), lens=35)
     cB = K.camera(fa, C.n, (1.2, -8.5, 2.2), (1.0, -8.0, 2.0), (0, 0.6, 2.2), (0, 0.6, 1.8), lens=28)
     cams((1, cA), (fa, cB))
     K.shake(cB, ff + 7, ff + 16, amp=0.12)
@@ -897,12 +901,12 @@ def c35(C):
     downtown(C.n, states=(("screen_winner.png", 0, None),), sunset=True)
     fs = C.w("sock")
     E.chest((0, 0.9, 0), 0, 1.3, open_f=1)
-    r = ruby((0, 2.15, 0), 0, face="deadpan")
+    r = ruby((0, 2.35, 0), 0, face="deadpan")
     crouch(r)
     r.key(1, armL=-130, armR=-130, armLz=10, armRz=10)
-    so = E.sock((0, 0.9, 0.5), (0, 0, 0), "#51cf66", 1.4)
-    keyloc(so, ((1, (0, 0.9, 0.5)), (max(fs, 3), (0, 0.85, 0.6)), (max(fs, 3) + 6, (0, 0.8, 1.55)), (max(fs, 3) + 9, (0, 0.8, 1.45))), False)
-    K.camera(1, C.n, (0.0, -1.6, 1.3), (0.0, -1.2, 1.35), (0, 1.2, 1.35), (0, 1.2, 1.45), lens=30)
+    so = E.sock((0.3, 0.9, 0.5), (0, 0, 0), "#51cf66", 1.6)
+    keyloc(so, ((1, (0.3, 0.9, 0.5)), (max(fs, 3), (0.3, 0.85, 0.6)), (max(fs, 3) + 6, (0.38, 0.75, 1.2)), (max(fs, 3) + 9, (0.38, 0.75, 1.1))), False)
+    K.camera(1, C.n, (0.1, -1.7, 1.95), (0.05, -1.3, 1.9), (0, 1.3, 1.3), (0, 1.3, 1.4), lens=30)
 
 
 def c36(C):
